@@ -1,0 +1,11 @@
+
+Django==6.1.2
+python-dotenv
+numpy
+scipy
+shapely
+networkx
+pandas
+openpyxl
+requests
+osmium

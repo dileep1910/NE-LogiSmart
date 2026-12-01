@@ -4,7 +4,7 @@ from logistics.routing import calculate_road_route, get_routing_engine
 
 MAX_ALTERNATIVES = 3
 PENALTY_MULTIPLIERS = (3.0, 5.0, 8.0)
-MAX_DETOUR_RATIO = 1.50
+MAX_DETOUR_RATIO = 1.80
 MIN_ROUTE_DIFFERENCE_KM = 0.5
 MAX_SIMILARITY = 0.90
 
@@ -82,7 +82,6 @@ def generate_alternative_routes(source, destination, max_hubs=3):
     accepted_paths = [direct_path]
     attempted_paths = set()
 
-    # Start by penalizing the edges used by the shortest route.
     penalized_edges = set(zip(direct_path, direct_path[1:]))
 
     for multiplier in PENALTY_MULTIPLIERS:
@@ -103,14 +102,11 @@ def generate_alternative_routes(source, destination, max_hubs=3):
 
         path_signature = tuple(alternative_path)
 
-        # Avoid processing the same attempted path repeatedly.
         if path_signature in attempted_paths:
             continue
 
         attempted_paths.add(path_signature)
 
-        # Penalize every attempted path, even if it is rejected.
-        # This encourages the next search to explore other roads.
         penalized_edges.update(
             zip(alternative_path, alternative_path[1:])
         )

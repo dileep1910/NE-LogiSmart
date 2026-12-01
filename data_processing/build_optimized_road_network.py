@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import argparse
 import gc
@@ -25,27 +24,28 @@ PBF_FILE = (
     / "north-eastern-zone-261102.osm.pbf"
 )
 
+# Final graph files stay inside the Django project.
 OUTPUT_DIR = BASE_DIR / "data" / "processed"
 
-# Disk-backed intermediate database.
-DATABASE_FILE = OUTPUT_DIR / "road_network_working.sqlite3"
+# Large intermediate files are stored on N:.
+PROCESSING_DIR = Path("N:/NE-LogiSmart_processing")
+
+# SQLite intermediate database.
+DATABASE_FILE = PROCESSING_DIR / "road_network_working.sqlite3"
 
 # Final output files.
 GRAPH_FILE = OUTPUT_DIR / "optimized_road_graph.npz"
 NODE_FILE = OUTPUT_DIR / "optimized_road_nodes.npz"
 
-# Temporary memory-mapped arrays used during graph construction.
-WORK_DIR = OUTPUT_DIR / "road_network_work"
+# Temporary memory-mapped arrays.
+WORK_DIR = PROCESSING_DIR / "road_network_work"
 
 MIN_LAT = 21.5
 MAX_LAT = 29.5
 MIN_LON = 88.0
 MAX_LON = 97.5
 
-# Flush extraction records to SQLite in batches.
 BATCH_SIZE = 25000
-
-# Number of database records fetched per processing batch.
 READ_BATCH_SIZE = 100000
 
 ROAD_TYPES = {
@@ -72,7 +72,7 @@ ROAD_TYPES = {
 # ============================================================
 
 def haversine(lat1, lon1, lat2, lon2):
-    """Calculate the distance between two coordinates in km."""
+    """Calculate distance between coordinates in km."""
 
     radius = 6371.0
 
@@ -105,7 +105,7 @@ def haversine(lat1, lon1, lat2, lon2):
 # ============================================================
 
 def configure_database(connection):
-    """Configure SQLite for large disk-backed processing."""
+    """Configure SQLite for disk-backed processing."""
 
     connection.execute("PRAGMA journal_mode=DELETE")
     connection.execute("PRAGMA synchronous=NORMAL")
@@ -141,6 +141,7 @@ def configure_database(connection):
 
 
 def set_metadata(connection, key, value):
+
     connection.execute(
         """
         INSERT INTO metadata (key, value)
@@ -153,6 +154,7 @@ def set_metadata(connection, key, value):
 
 
 def get_metadata(connection, key):
+
     result = connection.execute(
         "SELECT value FROM metadata WHERE key = ?",
         (key,),
@@ -162,7 +164,6 @@ def get_metadata(connection, key):
 
 
 def extraction_is_complete():
-    """Check whether the database contains a completed extraction."""
 
     if not DATABASE_FILE.exists():
         return False
@@ -174,6 +175,7 @@ def extraction_is_complete():
             connection,
             "extraction_complete",
         )
+
         return result == "1"
 
     except sqlite3.DatabaseError:
@@ -304,9 +306,6 @@ class RoadNetworkHandler(osmium.SimpleHandler):
             lat = location.lat
             lon = location.lon
 
-            # Keep the geographical area within the
-            # North-Eastern region bounding box.
-
             if not (
                 MIN_LAT <= lat <= MAX_LAT
                 and MIN_LON <= lon <= MAX_LON
@@ -357,14 +356,10 @@ class RoadNetworkHandler(osmium.SimpleHandler):
 
             previous = current
 
-            # Write batches to SQLite rather than
-            # keeping the whole road network in RAM.
-
             if len(self.edge_buffer) >= BATCH_SIZE:
                 self.flush_buffers()
 
     def finish(self):
-        """Write any remaining records."""
 
         self.flush_buffers()
 
@@ -387,6 +382,11 @@ def extract_roads():
         exist_ok=True,
     )
 
+    PROCESSING_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
     if DATABASE_FILE.exists():
         raise FileExistsError(
             "\nA working SQLite database already exists:\n"
@@ -398,7 +398,7 @@ def extract_roads():
         )
 
     free_space = (
-        shutil.disk_usage(OUTPUT_DIR).free
+        shutil.disk_usage(PROCESSING_DIR).free
         / (1024 ** 3)
     )
 
@@ -615,9 +615,6 @@ def build_csr_graph(connection, node_count):
     print("Nodes:", f"{node_count:,}")
     print("Unique directed edges:", f"{edge_count:,}")
 
-    # CSR arrays are created as memory-mapped files.
-    # They are not all loaded into ordinary RAM.
-
     indptr = create_memmap(
         WORK_DIR / "indptr.npy",
         np.int64,
@@ -672,7 +669,6 @@ def build_csr_graph(connection, node_count):
             source_index = int(source_index)
             target_index = int(target_index)
 
-            # Fill empty rows between consecutive sources.
             while current_row < source_index:
 
                 current_row += 1
@@ -690,7 +686,6 @@ def build_csr_graph(connection, node_count):
 
     print()
 
-    # Finish the remaining empty rows.
     while current_row < node_count:
 
         current_row += 1
@@ -732,9 +727,6 @@ def save_graph_files(
     print("\n========== SAVING OUTPUT FILES ==========")
 
     print("Saving sparse road graph...")
-
-    # Uncompressed output avoids the additional memory
-    # and processing overhead of compression.
 
     save_npz(
         GRAPH_FILE,
@@ -834,7 +826,6 @@ def build_sparse_graph():
 
         print("\nOptimization completed successfully.")
 
-        # Release memory-mapped arrays.
         del graph
         del node_ids
         del latitudes
@@ -844,9 +835,6 @@ def build_sparse_graph():
 
     finally:
         connection.close()
-
-    # Remove only temporary NumPy work files.
-    # Keep the SQLite database as a recovery source.
 
     if WORK_DIR.exists():
         shutil.rmtree(WORK_DIR)
@@ -894,9 +882,6 @@ def main():
 
         build_sparse_graph()
         return
-
-    # Default operation:
-    # Extract if no database exists, then build the graph.
 
     if DATABASE_FILE.exists():
 

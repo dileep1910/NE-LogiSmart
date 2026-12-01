@@ -1,0 +1,661 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saved Routes | NE-LogiSmart</title>
+
+    <link rel="stylesheet" href="{% static 'css/route_planner.css' %}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #334155;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 17px 6%;
+            background: #142b4a;
+            color: white;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.12);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .brand-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 9px;
+            background: #0f766e;
+            color: white;
+            font-weight: 800;
+        }
+
+        .back-link {
+            color: #ccfbf1;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: white;
+        }
+
+        .page-wrap {
+            width: min(1100px, 92%);
+            margin: 42px auto;
+        }
+
+        .page-intro {
+            margin-bottom: 27px;
+        }
+
+        .section-label {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: #0f766e;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .page-intro h1 {
+            margin: 0;
+            color: #142b4a;
+            font-size: clamp(27px, 4vw, 36px);
+        }
+
+        .page-intro p {
+            max-width: 650px;
+            margin-top: 10px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 22px 0 25px;
+        }
+
+        .action-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 17px;
+            border-radius: 8px;
+            background: #0f766e;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .action-link:hover {
+            background: #115e59;
+            transform: translateY(-1px);
+        }
+
+        .action-link.secondary {
+            background: white;
+            color: #142b4a;
+            border: 1px solid #cbd5e1;
+        }
+
+        .action-link.secondary:hover {
+            background: #f8fafc;
+        }
+
+        .saved-overview {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .overview-card {
+            padding: 19px 21px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+        }
+
+        .overview-card span {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .overview-card strong {
+            color: #0f766e;
+            font-size: 25px;
+        }
+
+        .list-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 30px 0 15px;
+        }
+
+        .list-heading h2 {
+            margin: 0;
+            color: #142b4a;
+            font-size: 20px;
+        }
+
+        .list-heading span {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .saved-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .saved-card {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding: 21px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+            transition: 0.2s;
+        }
+
+        .saved-card:hover {
+            border-color: #99c9c3;
+            box-shadow: 0 7px 20px rgba(15, 118, 110, 0.07);
+            transform: translateY(-2px);
+        }
+
+        .saved-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .saved-card h3 {
+            margin: 0;
+            color: #142b4a;
+            font-size: 18px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .saved-badge {
+            flex-shrink: 0;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #ccfbf1;
+            color: #115e59;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .journey-path {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 17px;
+            padding: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+        }
+
+        .path-point {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .path-marker {
+            width: 10px;
+            height: 10px;
+            flex-shrink: 0;
+            margin-top: 4px;
+            border-radius: 50%;
+            background: #0f766e;
+        }
+
+        .path-marker.destination {
+            background: #ea580c;
+        }
+
+        .path-info span {
+            display: block;
+            color: #64748b;
+            font-size: 10px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .path-info strong {
+            color: #142b4a;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .saved-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .metric {
+            padding: 13px;
+            background: #f8fafc;
+            border: 1px solid #edf2f7;
+            border-radius: 8px;
+        }
+
+        .metric span {
+            display: block;
+            color: #64748b;
+            font-size: 11px;
+            margin-bottom: 7px;
+        }
+
+        .metric strong {
+            color: #142b4a;
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .metric.cost strong {
+            color: #0f766e;
+        }
+
+        .risk-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 13px;
+            padding: 11px 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .risk-info strong {
+            color: #142b4a;
+        }
+
+        .risk-label {
+            padding: 4px 9px;
+            border-radius: 20px;
+            background: #e0f2fe;
+            color: #075985;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .saved-date {
+            margin: 0 0 17px;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .history-link {
+            color: #0f766e;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .history-link:hover {
+            text-decoration: underline;
+        }
+
+        .delete-form {
+            margin-left: auto;
+        }
+
+        .delete-button {
+            padding: 9px 13px;
+            border: 1px solid #fecaca;
+            border-radius: 7px;
+            background: #fff1f2;
+            color: #b91c1c;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .delete-button:hover {
+            background: #fee2e2;
+        }
+
+        .empty-state {
+            padding: 48px 20px;
+            text-align: center;
+            background: white;
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+        }
+
+        .empty-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: #ccfbf1;
+            color: #0f766e;
+            font-size: 25px;
+        }
+
+        .empty-state h2 {
+            margin: 0 0 9px;
+            color: #142b4a;
+            font-size: 20px;
+        }
+
+        .empty-state p {
+            margin: 0 auto 20px;
+            max-width: 430px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .page-footer {
+            margin-top: 38px;
+            padding: 18px;
+            border-top: 1px solid #e2e8f0;
+            color: #94a3b8;
+            text-align: center;
+            font-size: 11px;
+        }
+
+        @media (max-width: 750px) {
+            .saved-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .header {
+                padding: 14px 4%;
+            }
+
+            .brand {
+                font-size: 16px;
+            }
+
+            .page-wrap {
+                margin: 28px auto;
+            }
+
+            .saved-overview {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .saved-overview {
+                grid-template-columns: 1fr;
+            }
+
+            .saved-metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .back-link {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <a href="{% url 'route_planner' %}" class="brand">
+        <span class="brand-icon">N</span>
+        NE-LogiSmart
+    </a>
+
+    <a href="{% url 'route_planner' %}" class="back-link">
+        ← Route Planner
+    </a>
+</header>
+
+<main class="page-wrap">
+
+    <section class="page-intro">
+        <span class="section-label">YOUR PREFERRED JOURNEYS</span>
+        <h1>Saved Routes</h1>
+
+        <p>
+            Keep your frequently used journeys organized in one place.
+            Review their recorded distance, estimated operating costs
+            and available route-risk information whenever you need them.
+        </p>
+
+        <div class="top-actions">
+            <a href="{% url 'route_planner' %}" class="action-link">
+                + Plan a New Journey
+            </a>
+
+            <a href="{% url 'route_history' %}" class="action-link secondary">
+                View Route History →
+            </a>
+        </div>
+    </section>
+
+    <section class="saved-overview">
+
+        <div class="overview-card">
+            <span>Total Saved Routes</span>
+            <strong>{{ saved_items|length }}</strong>
+        </div>
+
+        <div class="overview-card">
+            <span>Quick Access</span>
+            <strong>✓</strong>
+            <span>
+                Your bookmarked journeys are available here.
+            </span>
+        </div>
+
+    </section>
+
+    <div class="list-heading">
+        <h2>Your Route Collection</h2>
+        <span>Recently saved routes first</span>
+    </div>
+
+    {% if saved_items %}
+
+        <section class="saved-grid">
+
+            {% for item in saved_items %}
+
+                <article class="saved-card">
+
+                    <div class="saved-card-top">
+                        <h3>
+                            {{ item.route_name|default:"Saved Route" }}
+                        </h3>
+
+                        <span class="saved-badge">
+                            SAVED
+                        </span>
+                    </div>
+
+                    <div class="journey-path">
+
+                        <div class="path-point">
+                            <span class="path-marker"></span>
+
+                            <div class="path-info">
+                                <span>Starting Point</span>
+                                <strong>
+                                    {{ item.source.name }},
+                                    {{ item.source.state }}
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="path-point">
+                            <span class="path-marker destination"></span>
+
+                            <div class="path-info">
+                                <span>Destination</span>
+                                <strong>
+                                    {{ item.destination.name }},
+                                    {{ item.destination.state }}
+                                </strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="saved-metrics">
+
+                        <div class="metric">
+                            <span>Route Distance</span>
+                            <strong>
+                                {{ item.distance_km|floatformat:2 }} km
+                            </strong>
+                        </div>
+
+                        <div class="metric cost">
+                            <span>Estimated Cost</span>
+                            <strong>
+                                ₹{{ item.estimated_total_cost|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    {% if item.route_snapshot.risk_label %}
+
+                        <div class="risk-info">
+                            <strong>Route Risk Assessment</strong>
+
+                            <span class="risk-label">
+                                {{ item.route_snapshot.risk_label }}
+                            </span>
+                        </div>
+
+                    {% endif %}
+
+                    <p class="saved-date">
+                        Saved on {{ item.saved_at|date:"d M Y, H:i" }}
+                    </p>
+
+                    <div class="card-actions">
+
+                        <a href="{% url 'route_history' %}" class="history-link">
+                            View Search History →
+                        </a>
+
+                        <form
+                            method="POST"
+                            action="{% url 'delete_saved_route' item.pk %}"
+                            class="delete-form"
+                            onsubmit="return confirm('Are you sure you want to delete this saved route?');"
+                        >
+                            {% csrf_token %}
+
+                            <button
+                                type="submit"
+                                class="delete-button"
+                            >
+                                Delete Route
+                            </button>
+                        </form>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </section>
+
+    {% else %}
+
+        <section class="empty-state">
+
+            <div class="empty-icon">☆</div>
+
+            <h2>No Saved Routes Yet</h2>
+
+            <p>
+                You haven't bookmarked any journeys yet.
+                Open the Route Planner, calculate your alternatives,
+                and save the routes you want to access later.
+            </p>
+
+            <a href="{% url 'route_planner' %}" class="action-link">
+                Explore Route Planner
+            </a>
+
+        </section>
+
+    {% endif %}
+
+    <footer class="page-footer">
+        NE-LogiSmart · Connecting the Northeast, Intelligently.
+    </footer>
+
+</main>
+
+</body>
+</html>

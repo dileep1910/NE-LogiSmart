@@ -1,0 +1,608 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Route History | NE-LogiSmart</title>
+
+    <link rel="stylesheet" href="{% static 'css/route_planner.css' %}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #334155;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 17px 6%;
+            background: #142b4a;
+            color: white;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.12);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .brand-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 9px;
+            background: #0f766e;
+            color: white;
+            font-weight: 800;
+        }
+
+        .back-link {
+            color: #ccfbf1;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: white;
+        }
+
+        .page-wrap {
+            width: min(1100px, 92%);
+            margin: 42px auto;
+        }
+
+        .page-intro {
+            margin-bottom: 27px;
+        }
+
+        .section-label {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: #0f766e;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .page-intro h1 {
+            margin: 0;
+            color: #142b4a;
+            font-size: clamp(27px, 4vw, 36px);
+        }
+
+        .page-intro p {
+            max-width: 650px;
+            margin-top: 10px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 22px 0 25px;
+        }
+
+        .action-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 17px;
+            border-radius: 8px;
+            background: #0f766e;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .action-link:hover {
+            background: #115e59;
+            transform: translateY(-1px);
+        }
+
+        .action-link.secondary {
+            background: white;
+            color: #142b4a;
+            border: 1px solid #cbd5e1;
+        }
+
+        .action-link.secondary:hover {
+            background: #f8fafc;
+        }
+
+        .history-overview {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .overview-card {
+            padding: 19px 21px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+        }
+
+        .overview-card span {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .overview-card strong {
+            color: #0f766e;
+            font-size: 25px;
+        }
+
+        .history-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 30px 0 15px;
+        }
+
+        .history-heading h2 {
+            margin: 0;
+            color: #142b4a;
+            font-size: 20px;
+        }
+
+        .history-heading span {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .history-item {
+            margin-bottom: 17px;
+            padding: 22px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+            transition: 0.2s;
+        }
+
+        .history-item:hover {
+            border-color: #99c9c3;
+            box-shadow: 0 7px 20px rgba(15, 118, 110, 0.07);
+        }
+
+        .history-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding-bottom: 17px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .journey-title {
+            margin: 0;
+            color: #142b4a;
+            font-size: 18px;
+            line-height: 1.5;
+        }
+
+        .journey-arrow {
+            color: #0f766e;
+            font-weight: 800;
+        }
+
+        .history-date {
+            color: #64748b;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .history-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            padding: 18px 0;
+        }
+
+        .metric {
+            padding: 13px;
+            background: #f8fafc;
+            border: 1px solid #edf2f7;
+            border-radius: 9px;
+        }
+
+        .metric span {
+            display: block;
+            color: #64748b;
+            font-size: 11px;
+            margin-bottom: 7px;
+        }
+
+        .metric strong {
+            color: #142b4a;
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .metric.cost strong {
+            color: #0f766e;
+        }
+
+        .search-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 22px;
+            margin-bottom: 17px;
+            color: #475569;
+            font-size: 12px;
+        }
+
+        .search-details strong {
+            color: #142b4a;
+        }
+
+        .snapshot {
+            padding: 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .snapshot-heading {
+            margin-bottom: 12px;
+            color: #142b4a;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .snapshot-list {
+            display: grid;
+            gap: 9px;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        .snapshot-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 12px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            font-size: 12px;
+        }
+
+        .snapshot-name {
+            color: #142b4a;
+            font-weight: 700;
+        }
+
+        .snapshot-info {
+            color: #64748b;
+        }
+
+        .risk-label {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 20px;
+            background: #e0f2fe;
+            color: #075985;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .no-snapshot {
+            margin: 0;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            padding: 48px 20px;
+            text-align: center;
+            background: white;
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+        }
+
+        .empty-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: #ccfbf1;
+            color: #0f766e;
+            font-size: 25px;
+        }
+
+        .empty-state h2 {
+            margin: 0 0 9px;
+            color: #142b4a;
+            font-size: 20px;
+        }
+
+        .empty-state p {
+            margin: 0 auto 20px;
+            max-width: 430px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .page-footer {
+            margin-top: 38px;
+            padding: 18px;
+            border-top: 1px solid #e2e8f0;
+            color: #94a3b8;
+            text-align: center;
+            font-size: 11px;
+        }
+
+        @media (max-width: 650px) {
+            .header {
+                padding: 14px 4%;
+            }
+
+            .brand {
+                font-size: 16px;
+            }
+
+            .page-wrap {
+                margin: 28px auto;
+            }
+
+            .history-overview {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .history-metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .history-item {
+                padding: 16px;
+            }
+
+            .history-top {
+                flex-direction: column;
+            }
+
+            .snapshot-list li {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .history-overview {
+                grid-template-columns: 1fr;
+            }
+
+            .back-link {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <a href="{% url 'route_planner' %}" class="brand">
+        <span class="brand-icon">N</span>
+        NE-LogiSmart
+    </a>
+
+    <a href="{% url 'route_planner' %}" class="back-link">
+        ← Route Planner
+    </a>
+</header>
+
+<main class="page-wrap">
+
+    <section class="page-intro">
+        <span class="section-label">YOUR LOGISTICS ACTIVITY</span>
+        <h1>Route Search History</h1>
+        <p>
+            Review your previous journey calculations, compare the
+            route alternatives recorded at search time, and revisit
+            the cost assumptions used for each journey.
+        </p>
+
+        <div class="top-actions">
+            <a href="{% url 'route_planner' %}" class="action-link">
+                + Calculate New Route
+            </a>
+
+            <a href="{% url 'saved_routes' %}" class="action-link secondary">
+                View Saved Routes →
+            </a>
+        </div>
+    </section>
+
+    <section class="history-overview">
+        <div class="overview-card">
+            <span>Total Route Searches</span>
+            <strong>{{ history_items|length }}</strong>
+        </div>
+
+        <div class="overview-card">
+            <span>Saved Route Collection</span>
+            <strong>↗</strong>
+            <span>
+                Keep frequently used journeys in your saved routes.
+            </span>
+        </div>
+    </section>
+
+    <div class="history-heading">
+        <h2>Previous Searches</h2>
+        <span>Newest searches appear first</span>
+    </div>
+
+    {% for item in history_items %}
+
+        <article class="history-item">
+
+            <div class="history-top">
+                <h3 class="journey-title">
+                    {{ item.source.name }}
+                    <span class="journey-arrow">→</span>
+                    {{ item.destination.name }}
+                </h3>
+
+                <span class="history-date">
+                    {{ item.searched_at|date:"d M Y, H:i" }}
+                </span>
+            </div>
+
+            <div class="history-metrics">
+
+                <div class="metric">
+                    <span>Vehicle</span>
+                    <strong>
+                        {{ item.vehicle_name_snapshot|default:"Not recorded" }}
+                    </strong>
+                </div>
+
+                <div class="metric">
+                    <span>Cargo Weight</span>
+                    <strong>
+                        {{ item.cargo_weight_kg|floatformat:2 }} kg
+                    </strong>
+                </div>
+
+                <div class="metric cost">
+                    <span>Estimated Cost at Search Time</span>
+                    <strong>
+                        ₹{{ item.estimated_total_cost|floatformat:2 }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="search-details">
+                <span>
+                    <strong>Preference:</strong>
+                    {{ item.selected_preference|title }}
+                </span>
+
+                <span>
+                    <strong>Source:</strong>
+                    {{ item.source.state }}
+                </span>
+
+                <span>
+                    <strong>Destination:</strong>
+                    {{ item.destination.state }}
+                </span>
+            </div>
+
+            <div class="snapshot">
+
+                <div class="snapshot-heading">
+                    Route Alternatives Recorded
+                </div>
+
+                {% if item.route_snapshot %}
+
+                    <ul class="snapshot-list">
+
+                        {% for route in item.route_snapshot %}
+
+                            <li>
+                                <div>
+                                    <span class="snapshot-name">
+                                        {{ route.name|default:"Route" }}
+                                    </span>
+
+                                    <div class="snapshot-info">
+                                        {{ route.distance_km|floatformat:2 }} km
+
+                                        {% if route.estimated_cost_inr != None %}
+                                            · ₹{{ route.estimated_cost_inr|floatformat:2 }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                {% if route.risk_label %}
+                                    <span class="risk-label">
+                                        {{ route.risk_label }}
+                                    </span>
+                                {% endif %}
+                            </li>
+
+                        {% endfor %}
+
+                    </ul>
+
+                {% else %}
+
+                    <p class="no-snapshot">
+                        No route alternative details are available for this search.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <section class="empty-state">
+            <div class="empty-icon">↗</div>
+
+            <h2>No Search History Yet</h2>
+
+            <p>
+                Your successful route calculations will appear here.
+                Start planning a journey to build your route history.
+            </p>
+
+            <a href="{% url 'route_planner' %}" class="action-link">
+                Open Route Planner
+            </a>
+        </section>
+
+    {% endfor %}
+
+    <footer class="page-footer">
+        NE-LogiSmart · Connecting the Northeast, Intelligently.
+    </footer>
+
+</main>
+
+</body>
+</html>

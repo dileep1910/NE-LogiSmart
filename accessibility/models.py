@@ -4,12 +4,9 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 
 
 class WeatherObservation(models.Model):
-    """
-    Stores weather observations collected from external providers.
-    """
+    """Stores weather observations collected from external providers."""
 
     location_name = models.CharField(max_length=200)
-
     latitude = models.FloatField()
     longitude = models.FloatField()
 
@@ -23,12 +20,10 @@ class WeatherObservation(models.Model):
     visibility_km = models.FloatField(null=True, blank=True)
 
     weather_condition = models.CharField(max_length=100, blank=True)
-
     source = models.CharField(max_length=150)
 
     observed_at = models.DateTimeField()
     expires_at = models.DateTimeField(null=True, blank=True)
-
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -42,9 +37,7 @@ class WeatherObservation(models.Model):
 
 
 class HazardObservation(models.Model):
-    """
-    Stores natural hazards and road disruption observations.
-    """
+    """Stores natural hazards and road disruption observations."""
 
     class HazardType(models.TextChoices):
         LANDSLIDE = "landslide", "Landslide"
@@ -67,12 +60,10 @@ class HazardObservation(models.Model):
         RESOLVED = "resolved", "Resolved"
 
     title = models.CharField(max_length=200)
-
     hazard_type = models.CharField(
         max_length=30,
         choices=HazardType.choices
     )
-
     description = models.TextField(blank=True)
 
     latitude = models.FloatField(null=True, blank=True)
@@ -86,7 +77,6 @@ class HazardObservation(models.Model):
         choices=Severity.choices,
         default=Severity.MODERATE
     )
-
     source = models.CharField(max_length=200, blank=True)
 
     confidence = models.PositiveSmallIntegerField(
@@ -119,9 +109,7 @@ class HazardObservation(models.Model):
 
 
 class RouteRiskAssessment(models.Model):
-    """
-    Stores calculated risk assessments for individual routes.
-    """
+    """Stores calculated risk assessments for individual routes."""
 
     source_location = models.CharField(max_length=200)
     destination_location = models.CharField(max_length=200)
@@ -161,59 +149,26 @@ class RouteRiskAssessment(models.Model):
 
 class HistoricalLandslide(models.Model):
     """
-    Stores historical landslide inventory records imported
-    from Geological Survey of India (GSI) Excel datasets.
-
-    These records represent historical inventory locations,
-    NOT automatically active landslide incidents.
+    Stores historical GSI landslide inventory records.
+    These are historical records, not automatically active incidents.
     """
 
-    slide_number = models.CharField(
-        max_length=150,
-        blank=True
-    )
-
+    slide_number = models.CharField(max_length=150, blank=True)
     state = models.CharField(max_length=100)
     district = models.CharField(max_length=150, blank=True)
-
-    toposheet_number = models.CharField(
-        max_length=100,
-        blank=True
-    )
-
-    slide_name = models.CharField(
-        max_length=255,
-        blank=True
-    )
-
+    toposheet_number = models.CharField(max_length=100, blank=True)
+    slide_name = models.CharField(max_length=255, blank=True)
     road_location = models.TextField(blank=True)
 
     latitude = models.FloatField(
-        validators=[
-            MinValueValidator(-90),
-            MaxValueValidator(90)
-        ]
+        validators=[MinValueValidator(-90), MaxValueValidator(90)]
     )
-
     longitude = models.FloatField(
-        validators=[
-            MinValueValidator(-180),
-            MaxValueValidator(180)
-        ]
+        validators=[MinValueValidator(-180), MaxValueValidator(180)]
     )
 
-    material_involved = models.CharField(
-        max_length=255,
-        blank=True
-    )
-
-    movement_type = models.CharField(
-        max_length=100,
-        blank=True
-    )
-
-    # Preserve the original GSI history value without
-    # assuming that it is always a complete date.
+    material_involved = models.CharField(max_length=255, blank=True)
+    movement_type = models.CharField(max_length=100, blank=True)
     history_text = models.TextField(blank=True)
 
     source = models.CharField(
@@ -222,22 +177,17 @@ class HistoricalLandslide(models.Model):
     )
 
     source_file = models.CharField(max_length=255)
-
-    # Original Excel row number, useful for traceability.
     source_row_number = models.PositiveIntegerField()
-
     imported_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["state", "district", "slide_number"]
-
         constraints = [
             models.UniqueConstraint(
                 fields=["source_file", "source_row_number"],
                 name="unique_historical_landslide_source_row"
             )
         ]
-
         indexes = [
             models.Index(fields=["state", "district"]),
             models.Index(fields=["latitude", "longitude"]),
@@ -248,3 +198,61 @@ class HistoricalLandslide(models.Model):
             f"{self.slide_number or 'Unknown slide'} - "
             f"{self.district}, {self.state}"
         )
+
+
+class Facility(models.Model):
+    """Stores fuel stations, hospitals and police stations from OSM."""
+
+    class Category(models.TextChoices):
+        FUEL_STATION = "fuel_station", "Fuel Station"
+        HOSPITAL = "hospital", "Hospital"
+        POLICE_STATION = "police_station", "Police Station"
+
+    category = models.CharField(
+        max_length=30,
+        choices=Category.choices
+    )
+
+    name = models.CharField(max_length=255)
+    brand = models.CharField(max_length=150, blank=True)
+    address = models.TextField(blank=True)
+
+    latitude = models.FloatField(
+        validators=[MinValueValidator(-90), MaxValueValidator(90)]
+    )
+    longitude = models.FloatField(
+        validators=[MinValueValidator(-180), MaxValueValidator(180)]
+    )
+
+    phone = models.CharField(max_length=100, blank=True)
+    website = models.URLField(max_length=500, blank=True)
+
+    source = models.CharField(
+        max_length=100,
+        default="OpenStreetMap"
+    )
+    external_id = models.CharField(max_length=150, blank=True)
+
+    metadata = models.JSONField(default=dict, blank=True)
+
+    fetched_at = models.DateTimeField(auto_now=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["category", "name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source", "external_id"],
+                condition=~models.Q(external_id=""),
+                name="unique_facility_source_external_id"
+            )
+        ]
+        indexes = [
+            models.Index(fields=["category", "is_active"]),
+            models.Index(fields=["latitude", "longitude"]),
+            models.Index(fields=["source"]),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.get_category_display()})"

@@ -1,4 +1,3 @@
-
 {% load static %}
 
 <!DOCTYPE html>
@@ -34,7 +33,7 @@
 
         .route-summary {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 15px;
             margin-bottom: 22px;
         }
@@ -366,6 +365,267 @@
             border-bottom: none;
         }
 
+        /* Facility filters */
+
+        .facility-controls {
+            margin: 18px 0;
+            padding: 17px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .facility-controls h4 {
+            margin: 0 0 8px;
+            color: #142b4a;
+            font-size: 15px;
+        }
+
+        .facility-controls-description {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .facility-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .facility-filter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .facility-filter input {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .facility-filter.fuel {
+            color: #166534;
+            background: #f0fdf4;
+        }
+
+        .facility-filter.hospital {
+            color: #991b1b;
+            background: #fef2f2;
+        }
+
+        .facility-filter.police {
+            color: #1e40af;
+            background: #eff6ff;
+        }
+
+        .facility-count {
+            font-weight: 700;
+        }
+
+        .facility-map-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 29px;
+            height: 29px;
+            border: 2px solid white;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            font-size: 16px;
+        }
+
+        .facility-popup h4 {
+            margin: 0 0 8px;
+            color: #142b4a;
+        }
+
+        .facility-popup p {
+            margin: 5px 0;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .facility-popup a {
+            color: #0f766e;
+            word-break: break-word;
+        }
+
+        .facility-empty {
+            margin-top: 12px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .facility-data-note {
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+
+        /* Vehicle and cost estimator */
+
+        .vehicle-cost-fields {
+            margin: 20px 0 22px;
+            padding: 18px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .vehicle-cost-fields h3 {
+            margin: 0 0 14px;
+            color: #142b4a;
+            font-size: 16px;
+        }
+
+        .vehicle-cost-fields .form-group {
+            margin-bottom: 15px;
+        }
+
+        .vehicle-cost-fields label {
+            display: block;
+            margin-bottom: 8px;
+            color: #142b4a;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .vehicle-cost-fields select,
+        .vehicle-cost-fields input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .field-help {
+            margin-top: 6px;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .cost-breakdown {
+            margin: 20px 0 24px;
+            padding: 20px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+        }
+
+        .cost-breakdown h3 {
+            margin: 0 0 6px;
+            color: #142b4a;
+        }
+
+        .cost-breakdown-intro {
+            margin: 0 0 15px;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .cost-total {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+            border-radius: 9px;
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .cost-total strong {
+            font-size: 22px;
+        }
+
+        .cost-lines {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .cost-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border-radius: 7px;
+            color: #475569;
+            font-size: 12px;
+        }
+
+        .cost-line strong {
+            color: #142b4a;
+            text-align: right;
+        }
+
+        .planning-estimate-note,
+        .history-status {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .planning-estimate-note {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            color: #1e40af;
+        }
+
+        .history-success {
+            background: #ecfdf5;
+            border-left: 4px solid #059669;
+            color: #065f46;
+        }
+
+        .history-warning {
+            background: #fff7ed;
+            border-left: 4px solid #ea580c;
+            color: #9a3412;
+        }
+
+        .route-card-cost {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 7px;
+            background: #f0fdfa;
+            color: #115e59;
+            font-size: 12px;
+        }
+
+        .route-card-cost strong {
+            display: block;
+            margin-top: 3px;
+            font-size: 17px;
+        }
+
+        .route-card-time {
+            color: #475569;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
         @media (max-width: 650px) {
             .route-summary {
                 grid-template-columns: 1fr;
@@ -382,6 +642,22 @@
             .route-cards {
                 grid-template-columns: 1fr;
             }
+
+            .cost-lines {
+                grid-template-columns: 1fr;
+            }
+
+            .cost-total strong {
+                font-size: 19px;
+            }
+
+            .facility-filters {
+                flex-direction: column;
+            }
+
+            .facility-filter {
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -394,9 +670,11 @@
         NE-LogiSmart
     </a>
 
-    <a href="{% url 'home' %}" class="back-link">
-        ← Back to Home
-    </a>
+    <nav style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+        <a href="{% url 'route_history' %}" class="back-link">Search History</a>
+        <a href="{% url 'saved_routes' %}" class="back-link">Saved Routes</a>
+        <a href="{% url 'home' %}" class="back-link">← Back to Home</a>
+    </nav>
 </header>
 
 <main class="main-container">
@@ -457,6 +735,59 @@
                 </select>
             </div>
 
+            <section class="vehicle-cost-fields">
+                <h3>Vehicle & Cargo Details</h3>
+
+                <div class="form-group">
+                    <label for="vehicle_profile">Select Vehicle</label>
+
+                    <select name="vehicle_profile" id="vehicle_profile" required>
+                        <option value="">Choose a vehicle profile</option>
+
+                        {% for profile in vehicle_profiles %}
+                            <option
+                                value="{{ profile.id }}"
+                                {% if selected_vehicle_id == profile.id|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ profile.vehicle_name }} — {{ profile.max_payload_kg|floatformat:0 }} kg capacity
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    {% if not vehicle_profiles %}
+                        <p class="field-help">
+                            No active vehicle profiles are available.
+                            Ask an administrator to create an active
+                            standard vehicle profile.
+                        </p>
+                    {% else %}
+                        <p class="field-help">
+                            Standard profiles and your own active profiles
+                            are available here.
+                        </p>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="cargo_weight_kg">Cargo Weight (kg)</label>
+
+                    <input
+                        type="number"
+                        name="cargo_weight_kg"
+                        id="cargo_weight_kg"
+                        min="0"
+                        step="0.01"
+                        value="{{ cargo_weight_kg|default:'0' }}"
+                        required
+                    >
+
+                    <p class="field-help">
+                        Cargo weight must not exceed the selected vehicle's
+                        maximum payload capacity.
+                    </p>
+                </div>
+            </section>
+
             <div class="preference-group">
                 <label for="preference">Choose Route Preference</label>
 
@@ -514,6 +845,18 @@
                 {{ ranking_message }}
                 The available routes are displayed without claiming
                 this preference has been satisfied.
+            </div>
+        {% endif %}
+
+        {% if history_saved %}
+            <div class="history-status history-success">
+                <strong>Search history saved.</strong>
+                This route search has been added to your account history.
+            </div>
+        {% elif history_error %}
+            <div class="history-status history-warning">
+                <strong>History not saved.</strong>
+                {{ history_error }}
             </div>
         {% endif %}
 
@@ -584,6 +927,31 @@
 
                     <div class="route-card-detail">
                         Road network nodes: {{ route.node_count }}
+                    </div>
+
+                    <div class="route-card-time">
+                        Planning time:
+
+                        {% if route.estimated_time_hours != None %}
+                            {{ route.estimated_time_hours|floatformat:2 }} hours
+                        {% else %}
+                            Unavailable
+                        {% endif %}
+                    </div>
+
+                    <div class="route-card-cost">
+                        Estimated operating cost
+
+                        {% if route.cost_estimate %}
+                            <strong>
+                                ₹{{ route.cost_estimate.total_cost|floatformat:2 }}
+                            </strong>
+                        {% else %}
+                            <strong>Unavailable</strong>
+                            <span>
+                                {{ route.cost_error|default:"Cost could not be calculated." }}
+                            </span>
+                        {% endif %}
                     </div>
 
                     <!-- Route Risk Assessment -->
@@ -687,8 +1055,55 @@
             {% endfor %}
 
         </div>
+                {% if history_saved and history_id %}
+        <form
+            method="POST"
+            action="{% url 'save_route' %}"
+            style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:8px 0 22px;padding:16px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;"
+        >
+            {% csrf_token %}
 
-        <!-- One JSON element containing all route data -->
+            <input
+                type="hidden"
+                name="history_id"
+                value="{{ history_id }}"
+            >
+
+            <input
+                type="hidden"
+                name="route_index"
+                id="save-route-index"
+                value="0"
+            >
+
+            <div style="flex:1;min-width:190px;">
+
+                <label
+                    for="route_name"
+                    style="display:block;font-weight:600;margin-bottom:7px;color:#142b4a;"
+                >
+                    Saved route name (optional)
+                </label>
+
+                <input
+                    type="text"
+                    name="route_name"
+                    id="route_name"
+                    maxlength="150"
+                    placeholder="e.g. Guwahati to Shillong - safest"
+                    style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;"
+                >
+
+            </div>
+
+            <button type="submit" class="submit-button">
+                ☆ Save Selected Route
+            </button>
+
+        </form>
+        {% endif %}
+
+        <!-- Route data for JavaScript -->
 
         {{ alternative_routes|json_script:"all-route-data" }}
 
@@ -713,20 +1128,196 @@
             </div>
 
             <div class="summary-item">
-                <span>Route Calculation</span>
-                <strong>Successful</strong>
+                <span>Estimated Planning Time</span>
+                <strong id="selected-time">
+                    {% if selected_route.estimated_time_hours != None %}
+                        {{ selected_route.estimated_time_hours|floatformat:2 }} hrs
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="summary-item">
+                <span>Estimated Operating Cost</span>
+                <strong id="selected-cost">
+                    {% if selected_route.cost_estimate %}
+                        ₹{{ selected_route.cost_estimate.total_cost|floatformat:2 }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </strong>
             </div>
 
         </div>
 
+        <section class="cost-breakdown" aria-live="polite">
+
+            <h3>Selected Route Cost Breakdown</h3>
+
+            <p class="cost-breakdown-intro">
+                Estimated operating costs based on the selected vehicle
+                profile and the inputs saved with this search.
+            </p>
+
+            <div class="cost-total">
+                <span>Total estimated cost</span>
+
+                <strong id="cost-total-value">
+                    {% if selected_route.cost_estimate %}
+                        ₹{{ selected_route.cost_estimate.total_cost|floatformat:2 }}
+                    {% else %}
+                        Not available
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="cost-lines">
+
+                <div class="cost-line">
+                    <span>Fuel</span>
+                    <strong id="cost-fuel">
+                        {% if selected_route.cost_estimate %}
+                            ₹{{ selected_route.cost_estimate.fuel.cost|floatformat:2 }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="cost-line">
+                    <span>Maintenance</span>
+                    <strong id="cost-maintenance">
+                        {% if selected_route.cost_estimate %}
+                            ₹{{ selected_route.cost_estimate.maintenance_cost|floatformat:2 }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="cost-line">
+                    <span>Driver</span>
+                    <strong id="cost-driver">
+                        {% if selected_route.cost_estimate %}
+                            ₹{{ selected_route.cost_estimate.driver_cost|floatformat:2 }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="cost-line">
+                    <span>Toll</span>
+                    <strong id="cost-toll">
+                        {% if selected_route.cost_estimate %}
+                            ₹{{ selected_route.cost_estimate.toll_cost|floatformat:2 }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="cost-line">
+                    <span>Other costs</span>
+                    <strong id="cost-other">
+                        {% if selected_route.cost_estimate %}
+                            ₹{{ selected_route.cost_estimate.other_cost|floatformat:2 }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="cost-line">
+                    <span>Estimated fuel required</span>
+                    <strong id="cost-fuel-litres">
+                        {% if selected_route.cost_estimate %}
+                            {{ selected_route.cost_estimate.fuel.litres|floatformat:2 }} L
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                </div>
+
+            </div>
+
+            <p class="planning-estimate-note">
+                Travel time is a planning estimate calculated using
+                the selected vehicle's average speed. It is not based
+                on live traffic. Cost values are estimates based on
+                the selected profile, not guaranteed actual expenses.
+            </p>
+
+        </section>
+
+        <!-- Facility filters -->
+
         <h3 class="map-heading">Route Map Comparison</h3>
+
+        <div class="facility-controls">
+
+            <h4>Nearby Facilities</h4>
+
+            <p class="facility-controls-description">
+                View fuel stations, hospitals and police stations
+                located within approximately 5 km of the selected route.
+                Select or deselect categories to control their visibility.
+            </p>
+
+            <div class="facility-filters">
+
+                <label class="facility-filter fuel">
+                    <input
+                        type="checkbox"
+                        id="filter-fuel"
+                        checked
+                    >
+                    <span>⛽ Fuel Stations</span>
+                    <span class="facility-count" id="fuel-count">0</span>
+                </label>
+
+                <label class="facility-filter hospital">
+                    <input
+                        type="checkbox"
+                        id="filter-hospital"
+                        checked
+                    >
+                    <span>🏥 Hospitals</span>
+                    <span class="facility-count" id="hospital-count">0</span>
+                </label>
+
+                <label class="facility-filter police">
+                    <input
+                        type="checkbox"
+                        id="filter-police"
+                        checked
+                    >
+                    <span>👮 Police Stations</span>
+                    <span class="facility-count" id="police-count">0</span>
+                </label>
+
+            </div>
+
+            <p id="facility-empty" class="facility-empty" hidden>
+                No facilities are available for the selected route
+                and currently enabled categories.
+            </p>
+
+            <p class="facility-data-note">
+                Facility information is sourced from OpenStreetMap.
+                Locations do not confirm current operating status,
+                opening hours or real-time service availability.
+            </p>
+
+        </div>
 
         <div id="route-map"></div>
 
         <div class="map-legend" id="map-legend"></div>
 
         <p class="map-attribution-note">
-            Map tiles © Esri. Road network data derived from
+            Map tiles © Esri. Road network and facility data derived from
             OpenStreetMap contributors.
         </p>
 
@@ -851,7 +1442,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/choices.js@11.1.0/public/assets/scripts/choices.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -891,7 +1481,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Check Leaflet library.
 
     if (typeof L === "undefined") {
-        console.error("Leaflet failed to load. Check your internet connection or CDN access.");
+        console.error("Leaflet failed to load.");
 
         mapElement.innerHTML =
             "<p style='padding:20px;color:#991b1b;'>Map library could not load. Please check your internet connection.</p>";
@@ -899,12 +1489,12 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-    // Read all route data.
+    // Read route data.
 
     const routeDataElement = document.getElementById("all-route-data");
 
     if (!routeDataElement) {
-        console.error("Route data element #all-route-data was not found.");
+        console.error("Route data element was not found.");
         return;
     }
 
@@ -918,7 +1508,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (!Array.isArray(routeData) || routeData.length === 0) {
-        console.error("No route data was received.");
+        console.error("No route data received.");
         return;
     }
 
@@ -932,9 +1522,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const routes = [];
 
+    // Prepare routes and facility data.
+
     routeData.forEach(function (route, index) {
 
-        const coordinates = route.coordinates;
+        const coordinates =
+            route.coordinates ||
+            (route.route_data && route.route_data.coordinates) ||
+            [];
 
         if (!Array.isArray(coordinates) || coordinates.length < 2) {
             console.warn("Invalid coordinates for route:", route.name);
@@ -942,42 +1537,62 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const allCoordinates = coordinates.map(function (point) {
+
             return [
                 Number(point.latitude),
                 Number(point.longitude)
             ];
+
         });
 
         const validCoordinates = allCoordinates.every(function (point) {
+
             return (
                 Number.isFinite(point[0]) &&
                 Number.isFinite(point[1]) &&
                 Math.abs(point[0]) <= 90 &&
                 Math.abs(point[1]) <= 180
             );
+
         });
 
         if (!validCoordinates) {
-            console.warn("Invalid latitude or longitude in:", route.name);
+            console.warn("Invalid coordinates in:", route.name);
             return;
         }
 
         routes.push({
+
             index: index,
+
             name: route.name || "Route " + (index + 1),
+
             distance: Number(route.distance_km),
+
             nodeCount: Number(route.node_count),
-            coordinates: allCoordinates
+
+            estimatedTimeHours: route.estimated_time_hours,
+            costEstimate: route.cost_estimate || null,
+
+            coordinates: allCoordinates,
+
+            // Facilities attached by the Django view.
+
+            facilities:
+                route.facilities ||
+                (route.route_data && route.route_data.facilities) ||
+                {}
+
         });
 
     });
 
     if (routes.length === 0) {
-        console.error("No valid route coordinates are available.");
+        console.error("No valid routes available.");
         return;
     }
 
-    console.log("Routes loaded successfully:", routes.length);
+    console.log("Routes loaded:", routes.length);
 
     // Initialize Leaflet map.
 
@@ -997,7 +1612,292 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const allMapLayers = [];
 
-    // Reduce displayed points for better map performance.
+    // Facility configuration.
+
+    const facilityConfig = {
+
+        fuel_station: {
+            emoji: "⛽",
+            color: "#16a34a",
+            filterId: "filter-fuel",
+            countId: "fuel-count",
+            label: "Fuel Station"
+        },
+
+        hospital: {
+            emoji: "🏥",
+            color: "#dc2626",
+            filterId: "filter-hospital",
+            countId: "hospital-count",
+            label: "Hospital"
+        },
+
+        police_station: {
+            emoji: "👮",
+            color: "#2563eb",
+            filterId: "filter-police",
+            countId: "police-count",
+            label: "Police Station"
+        }
+
+    };
+
+    // Separate layer for facility markers.
+
+    const facilityLayer = L.layerGroup().addTo(map);
+
+    let selectedRoute = null;
+
+    // Safely construct facility popup content.
+
+    function createFacilityPopup(facility, config) {
+
+        const container = document.createElement("div");
+
+        container.className = "facility-popup";
+
+        const heading = document.createElement("h4");
+
+        heading.textContent =
+            facility.name || config.label;
+
+        container.appendChild(heading);
+
+        function addText(label, value) {
+
+            if (
+                value === null ||
+                value === undefined ||
+                value === ""
+            ) {
+                return;
+            }
+
+            const paragraph = document.createElement("p");
+
+            paragraph.textContent = label + ": " + value;
+
+            container.appendChild(paragraph);
+
+        }
+
+        addText("Category", config.label);
+
+        addText("Brand", facility.brand);
+
+        addText("Address", facility.address);
+
+        addText("Phone", facility.phone);
+
+        const distance = Number(facility.distance_from_route_km);
+
+        if (Number.isFinite(distance)) {
+
+            addText(
+                "Distance from route",
+                distance.toFixed(2) + " km"
+            );
+
+        }
+
+        addText("Data source", facility.source || "OpenStreetMap");
+
+        // Add website link only for valid HTTP/HTTPS URLs.
+
+        if (facility.website) {
+
+            try {
+
+                let websiteValue = facility.website.trim();
+
+                if (
+                    websiteValue &&
+                    !/^https?:\/\//i.test(websiteValue)
+                ) {
+                    websiteValue = "https://" + websiteValue;
+                }
+
+                const website = new URL(websiteValue);
+
+                if (
+                    website.protocol === "https:" ||
+                    website.protocol === "http:"
+                ) {
+
+                    const paragraph = document.createElement("p");
+
+                    const link = document.createElement("a");
+
+                    link.href = website.href;
+
+                    link.target = "_blank";
+
+                    link.rel = "noopener noreferrer";
+
+                    link.textContent = "Visit website";
+
+                    paragraph.appendChild(link);
+
+                    container.appendChild(paragraph);
+
+                }
+
+            } catch (error) {
+
+                console.warn("Invalid facility website URL.");
+
+            }
+
+        }
+
+        return container;
+
+    }
+
+    // Create category-specific facility icons.
+
+    function createFacilityIcon(config) {
+
+        return L.divIcon({
+
+            className: "",
+
+            html:
+                '<div class="facility-map-icon" style="background:' +
+                config.color +
+                ';">' +
+                config.emoji +
+                "</div>",
+
+            iconSize: [29, 29],
+
+            iconAnchor: [14, 14],
+
+            popupAnchor: [0, -13]
+
+        });
+
+    }
+
+    // Check whether a category is enabled.
+
+    function isCategoryEnabled(category) {
+
+        const config = facilityConfig[category];
+
+        if (!config) {
+            return false;
+        }
+
+        const checkbox = document.getElementById(config.filterId);
+
+        return checkbox ? checkbox.checked : true;
+
+    }
+
+    // Update facilities for the currently selected route.
+
+    function updateFacilityMarkers(route) {
+
+        facilityLayer.clearLayers();
+
+        selectedRoute = route;
+
+        let totalVisible = 0;
+
+        Object.keys(facilityConfig).forEach(function (category) {
+
+            const config = facilityConfig[category];
+
+            const facilities = Array.isArray(route.facilities[category])
+                ? route.facilities[category]
+                : [];
+
+            // Update category count.
+
+            const countElement = document.getElementById(config.countId);
+
+            if (countElement) {
+                countElement.textContent = facilities.length;
+            }
+
+            // Skip disabled categories.
+
+            if (!isCategoryEnabled(category)) {
+                return;
+            }
+
+            facilities.forEach(function (facility) {
+
+                const latitude = Number(facility.latitude);
+
+                const longitude = Number(facility.longitude);
+
+                if (
+                    !Number.isFinite(latitude) ||
+                    !Number.isFinite(longitude) ||
+                    Math.abs(latitude) > 90 ||
+                    Math.abs(longitude) > 180
+                ) {
+                    return;
+                }
+
+                const marker = L.marker(
+                    [latitude, longitude],
+                    {
+                        icon: createFacilityIcon(config)
+                    }
+                );
+
+                marker.bindPopup(
+                    createFacilityPopup(facility, config)
+                );
+
+                facilityLayer.addLayer(marker);
+
+                totalVisible++;
+
+            });
+
+        });
+
+        const emptyMessage = document.getElementById("facility-empty");
+
+        if (emptyMessage) {
+            emptyMessage.hidden = totalVisible > 0;
+        }
+
+        console.log(
+            "Facilities displayed for " +
+            route.name +
+            ": " +
+            totalVisible
+        );
+
+    }
+
+    // Add category filter event listeners.
+
+    Object.keys(facilityConfig).forEach(function (category) {
+
+        const checkbox = document.getElementById(
+            facilityConfig[category].filterId
+        );
+
+        if (checkbox) {
+
+            checkbox.addEventListener("change", function () {
+
+                if (selectedRoute) {
+                    updateFacilityMarkers(selectedRoute);
+                }
+
+            });
+
+        }
+
+    });
+        // Simplify coordinates for better map performance.
 
     function simplifyCoordinates(coordinates) {
 
@@ -1009,15 +1909,17 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         return coordinates.filter(function (point, index) {
+
             return (
                 index % step === 0 ||
                 index === coordinates.length - 1
             );
+
         });
 
     }
 
-    // Draw every route.
+    // Draw all available route lines.
 
     routes.forEach(function (route, index) {
 
@@ -1078,65 +1980,74 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
     allMapLayers.push(sourceMarker);
+
     allMapLayers.push(destinationMarker);
 
-    // Create map legend.
+    // Generate route legend.
 
     const legend = document.getElementById("map-legend");
 
     routes.forEach(function (route, index) {
 
         const item = document.createElement("div");
+
         item.className = "legend-item";
 
         const line = document.createElement("span");
+
         line.className = "legend-line";
 
         line.style.backgroundColor =
             routeColors[index % routeColors.length];
 
         const label = document.createElement("span");
+
         label.textContent = route.name;
 
         item.appendChild(line);
+
         item.appendChild(label);
 
         legend.appendChild(item);
 
     });
 
-    // Initially show all routes.
+    // Initially fit all route lines on the map.
 
     const allBounds = L.featureGroup(allMapLayers).getBounds();
 
     if (allBounds.isValid()) {
+
         map.fitBounds(allBounds, {
             padding: [30, 30]
         });
+
     }
 
-    // Select and highlight a route.
+    // Select a route and update its facilities.
 
     function selectRoute(selectedIndex) {
 
-        const selectedRoute = routes.find(function (route) {
-            return route.index === selectedIndex;
+        const route = routes.find(function (item) {
+            return item.index === selectedIndex;
         });
 
-        if (!selectedRoute) {
-            console.error("Selected route was not found:", selectedIndex);
+        if (!route) {
+            console.error("Selected route not found:", selectedIndex);
             return;
         }
 
-        routes.forEach(function (route) {
+        // Highlight selected route and fade other routes.
 
-            const layer = routeLayers[route.index];
+        routes.forEach(function (item) {
+
+            const layer = routeLayers[item.index];
 
             if (!layer) {
                 return;
             }
 
-            if (route.index === selectedIndex) {
+            if (item.index === selectedIndex) {
 
                 layer.setStyle({
                     weight: 7,
@@ -1156,15 +2067,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
-        // Keep endpoint markers visible.
+        // Keep source and destination markers visible.
 
         sourceMarker.setZIndexOffset(1000);
+
         destinationMarker.setZIndexOffset(1000);
 
         const selectedColor =
-            routeColors[routes.indexOf(selectedRoute) % routeColors.length];
+            routeColors[routes.indexOf(route) % routeColors.length];
 
-        // Update route cards.
+        // Update selected route card.
 
         document.querySelectorAll(".route-card").forEach(
             function (card) {
@@ -1183,6 +2095,14 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         );
 
+        // Keep the bookmark form aligned with the selected route.
+
+        const saveRouteIndex = document.getElementById("save-route-index");
+
+        if (saveRouteIndex) {
+            saveRouteIndex.value = String(routes.indexOf(route));
+        }
+
         // Update selected route label.
 
         const selectedLabel = document.getElementById(
@@ -1190,35 +2110,113 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         selectedLabel.textContent =
-            "SELECTED ROUTE: " + selectedRoute.name;
+            "SELECTED ROUTE: " + route.name;
 
         selectedLabel.style.backgroundColor = selectedColor;
+
         selectedLabel.style.color = "#ffffff";
 
-        // Update route summary.
+        // Update distance summary.
 
         document.getElementById(
             "selected-distance"
-        ).textContent =
-            selectedRoute.distance.toFixed(2) + " km";
+        ).textContent = route.distance.toFixed(2) + " km";
+
+        // Update node count.
 
         document.getElementById(
             "selected-node-count"
-        ).textContent = selectedRoute.nodeCount;
+        ).textContent = route.nodeCount;
 
-        // Zoom to selected route.
+        // Update estimated time and cost for the selected alternative.
+
+        const timeText = Number.isFinite(Number(route.estimatedTimeHours))
+            ? Number(route.estimatedTimeHours).toFixed(2) + " hrs"
+            : "N/A";
+
+        document.getElementById("selected-time").textContent = timeText;
+
+        const cost = route.costEstimate;
+
+        function formatRupees(value) {
+            const amount = Number(value);
+
+            return Number.isFinite(amount)
+                ? "₹" + amount.toFixed(2)
+                : "N/A";
+        }
+
+        if (cost) {
+
+            document.getElementById("selected-cost").textContent =
+                formatRupees(cost.total_cost);
+
+            document.getElementById("cost-total-value").textContent =
+                formatRupees(cost.total_cost);
+
+            document.getElementById("cost-fuel").textContent =
+                formatRupees(cost.fuel && cost.fuel.cost);
+
+            document.getElementById("cost-maintenance").textContent =
+                formatRupees(cost.maintenance_cost);
+
+            document.getElementById("cost-driver").textContent =
+                formatRupees(cost.driver_cost);
+
+            document.getElementById("cost-toll").textContent =
+                formatRupees(cost.toll_cost);
+
+            document.getElementById("cost-other").textContent =
+                formatRupees(cost.other_cost);
+
+            const litres = Number(cost.fuel && cost.fuel.litres);
+
+            document.getElementById("cost-fuel-litres").textContent =
+                Number.isFinite(litres)
+                    ? litres.toFixed(2) + " L"
+                    : "N/A";
+
+        } else {
+
+            document.getElementById("selected-cost").textContent = "N/A";
+
+            document.getElementById("cost-total-value").textContent =
+                "Not available";
+
+            [
+                "cost-fuel",
+                "cost-maintenance",
+                "cost-driver",
+                "cost-toll",
+                "cost-other",
+                "cost-fuel-litres"
+            ].forEach(function (id) {
+
+                document.getElementById(id).textContent = "N/A";
+
+            });
+
+        }
+
+        // Update facility markers whenever the selected route changes.
+
+        updateFacilityMarkers(route);
+
+        // Zoom to the selected route.
 
         const selectedLayer = routeLayers[selectedIndex];
 
         if (selectedLayer) {
+
             map.fitBounds(selectedLayer.getBounds(), {
                 padding: [30, 30]
             });
+
         }
 
     }
 
-    // Attach click handlers to comparison cards.
+    // Route card click listeners.
 
     document.querySelectorAll(".route-card").forEach(
         function (card) {
@@ -1234,14 +2232,16 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     );
 
-    // Select the first route initially.
+    // Initially select the first route.
 
     selectRoute(routes[0].index);
 
     // Correct map sizing after page rendering.
 
     setTimeout(function () {
+
         map.invalidateSize();
+
     }, 250);
 
 });

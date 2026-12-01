@@ -7,14 +7,11 @@ from pathlib import Path
 from shapely.geometry import shape, Point
 
 
-# --------------------------------------------------
-# 1. Project paths
-# --------------------------------------------------
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 INPUT_FILE = (
-    BASE_DIR / "data" / "processed" / "northeast_locations.csv"
+    BASE_DIR / "data" / "processed"
+    / "northeast_locations.csv"
 )
 
 BOUNDARY_DIR = BASE_DIR / "data" / "boundaries"
@@ -23,29 +20,36 @@ BOUNDARY_FILE = (
     BOUNDARY_DIR / "india_adm1_boundaries.geojson"
 )
 
+# This filename matches your existing import_locations.py.
 OUTPUT_FILE = (
     BASE_DIR / "data" / "processed"
-    / "northeast_locations_with_states.csv"
+    / "northeast_final_locations.csv"
 )
-
-
-# --------------------------------------------------
-# 2. geoBoundaries API
-# --------------------------------------------------
 
 API_URL = (
     "https://www.geoboundaries.org/api/current/"
     "gbOpen/IND/ADM1/"
 )
 
+NORTHEAST_STATES = {
+    "arunachal pradesh",
+    "assam",
+    "manipur",
+    "meghalaya",
+    "mizoram",
+    "nagaland",
+    "sikkim",
+    "tripura",
+}
+
 
 def download_boundaries():
 
     if BOUNDARY_FILE.exists():
-        print("Boundary file already exists. Using saved file.")
+        print("Using existing state boundary file.")
         return
 
-    print("Fetching India state-boundary information...")
+    print("Fetching Indian state boundaries...")
 
     response = requests.get(API_URL, timeout=60)
     response.raise_for_status()
@@ -58,18 +62,21 @@ def download_boundaries():
     )
 
     if not download_url:
-        raise ValueError("GeoJSON download URL not found in API response.")
-
-    print("Downloading state boundaries...")
+        raise ValueError(
+            "Boundary GeoJSON download URL not found."
+        )
 
     boundary_response = requests.get(
         download_url,
-        timeout=120
+        timeout=120,
     )
 
     boundary_response.raise_for_status()
 
-    BOUNDARY_DIR.mkdir(parents=True, exist_ok=True)
+    BOUNDARY_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
     with open(BOUNDARY_FILE, "wb") as file:
         file.write(boundary_response.content)
@@ -77,21 +84,17 @@ def download_boundaries():
     print("Boundary download completed.")
 
 
-# --------------------------------------------------
-# 3. Load state polygons
-# --------------------------------------------------
-
 def load_state_boundaries():
 
     with open(
         BOUNDARY_FILE,
         "r",
-        encoding="utf-8"
+        encoding="utf-8",
     ) as file:
 
         geojson_data = json.load(file)
 
-    state_boundaries = []
+    boundaries = {}
 
     for feature in geojson_data["features"]:
 
@@ -104,53 +107,59 @@ def load_state_boundaries():
         )
 
         if not state_name:
-            raise ValueError(
-                "Could not identify a state name in boundary properties."
-            )
+            continue
+
+        normalized_name = " ".join(
+            state_name.lower().split()
+        )
+
+        if normalized_name not in NORTHEAST_STATES:
+            continue
 
         polygon = shape(feature["geometry"])
 
         if not polygon.is_valid:
             polygon = polygon.buffer(0)
 
-        state_boundaries.append({
-            "name": state_name,
-            "geometry": polygon,
-        })
+        if not polygon.is_empty:
+            boundaries[normalized_name] = polygon
 
-    print("State boundaries loaded:", len(state_boundaries))
+    missing = NORTHEAST_STATES - set(boundaries)
 
-    return state_boundaries
+    if missing:
+        raise ValueError(
+            "Missing Northeast state boundaries: "
+            + ", ".join(sorted(missing))
+        )
 
+    print(
+        f"Successfully loaded {len(boundaries)} "
+        "Northeast state boundaries."
+    )
 
-# --------------------------------------------------
-# 4. Find the state for each location
-# --------------------------------------------------
+    return boundaries
+
 
 def find_state(latitude, longitude, boundaries):
 
     point = Point(longitude, latitude)
 
-    for boundary in boundaries:
+    for state_name, polygon in boundaries.items():
 
-        if boundary["geometry"].covers(point):
-            return boundary["name"]
+        if polygon.covers(point):
+            return state_name.title()
 
     return ""
 
 
-# --------------------------------------------------
-# 5. Main processing function
-# --------------------------------------------------
-
 def main():
 
     if not INPUT_FILE.exists():
-        print("ERROR: Original location CSV not found.")
-        print(INPUT_FILE)
-        return
+        raise FileNotFoundError(
+            f"Location CSV not found: {INPUT_FILE}"
+        )
 
-    print("Loading original location dataset...")
+    print("Loading extracted location dataset...")
 
     df = pd.read_csv(INPUT_FILE)
 
@@ -162,59 +171,98 @@ def main():
     }
 
     if not required_columns.issubset(df.columns):
-        raise ValueError("The input CSV is missing required columns.")
+        raise ValueError(
+            "Input CSV is missing required columns."
+        )
+
+    df["latitude"] = pd.to_numeric(
+        df["latitude"],
+        errors="coerce",
+    )
+
+    df["longitude"] = pd.to_numeric(
+        df["longitude"],
+        errors="coerce",
+    )
+
+    df = df.dropna(
+        subset=[
+            "name",
+            "latitude",
+            "longitude",
+        ]
+    ).copy()
 
     download_boundaries()
 
     boundaries = load_state_boundaries()
 
-    print("\nMatching locations to states...")
-    print("Please wait...")
+    print("\nMatching locations to Northeast states...")
 
-    df["state"] = df.apply(
-        lambda row: find_state(
-            row["latitude"],
-            row["longitude"],
-            boundaries
-        ),
-        axis=1
+    df["state"] = [
+        find_state(latitude, longitude, boundaries)
+        for latitude, longitude in zip(
+            df["latitude"],
+            df["longitude"],
+        )
+    ]
+
+    unmatched = df[df["state"] == ""].copy()
+
+    # Only retain locations belonging to the eight states.
+    final_df = df[df["state"] != ""].copy()
+
+    final_df = final_df[
+        [
+            "name",
+            "category",
+            "state",
+            "latitude",
+            "longitude",
+        ]
+    ]
+
+    final_df = final_df.drop_duplicates(
+        subset=[
+            "name",
+            "category",
+            "latitude",
+            "longitude",
+        ]
     )
 
-    # Save enriched dataset without changing original CSV
-    df.to_csv(
+    final_df.to_csv(
         OUTPUT_FILE,
         index=False,
-        encoding="utf-8"
+        encoding="utf-8",
     )
 
-    matched = df["state"].ne("").sum()
-    unmatched = df["state"].eq("").sum()
-
-    print("\n--------------------------------")
+    print("\n================================")
     print("STATE ENRICHMENT COMPLETED")
-    print("--------------------------------")
+    print("================================")
 
-    print("Total locations:", len(df))
-    print("Matched locations:", matched)
-    print("Unmatched locations:", unmatched)
+    print(f"Extracted records: {len(df)}")
+    print(f"Northeast records: {len(final_df)}")
+    print(f"Unmatched/excluded: {len(unmatched)}")
 
     print("\nLocations by state:")
 
     print(
-        df[df["state"] != ""]["state"]
+        final_df["state"]
+        .value_counts()
+        .sort_index()
+        .to_string()
+    )
+
+    print("\nLocations by category:")
+
+    print(
+        final_df["category"]
         .value_counts()
         .to_string()
     )
 
-    print("\nUnmatched location examples:")
-
-    print(
-        df[df["state"] == ""]["name"]
-        .head(15)
-        .to_string(index=False)
-    )
-
-    print("\nOutput file:")
+    print("\nFinal CSV:")
     print(OUTPUT_FILE)
 
 
