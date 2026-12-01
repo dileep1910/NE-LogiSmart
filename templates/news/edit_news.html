@@ -1,0 +1,261 @@
+
+{% extends "news/base_news.html" %}
+
+{% block title %}Edit News | NE-LogiSmart{% endblock %}
+
+{% block content %}
+
+<section class="news-container">
+
+    <div class="news-heading">
+        <span class="news-label">ADMINISTRATION</span>
+        <h1>Edit News Update</h1>
+        <p>Update the information and publication status of this news item.</p>
+    </div>
+
+    <div class="news-form-card">
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <div class="news-form-group">
+                <label for="heading">News Heading *</label>
+                <input
+                    type="text"
+                    id="heading"
+                    name="heading"
+                    maxlength="250"
+                    value="{{ post.heading }}"
+                    required>
+            </div>
+
+            <div class="news-form-group">
+                <label for="description">Description *</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    required>{{ post.description }}</textarea>
+            </div>
+
+            <div class="news-form-grid">
+
+                <div class="news-form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" name="category" required>
+                        <option value="accident" {% if post.category == "accident" %}selected{% endif %}>Accident</option>
+                        <option value="landslide" {% if post.category == "landslide" %}selected{% endif %}>Landslide</option>
+                        <option value="natural_disaster" {% if post.category == "natural_disaster" %}selected{% endif %}>Natural Disaster</option>
+                        <option value="road_damage" {% if post.category == "road_damage" %}selected{% endif %}>Road Damage</option>
+                        <option value="vehicle_breakdown" {% if post.category == "vehicle_breakdown" %}selected{% endif %}>Vehicle Breakdown</option>
+                        <option value="road_closure" {% if post.category == "road_closure" %}selected{% endif %}>Road Closure</option>
+                        <option value="weather_alert" {% if post.category == "weather_alert" %}selected{% endif %}>Weather Alert</option>
+                        <option value="government_advisory" {% if post.category == "government_advisory" %}selected{% endif %}>Government Advisory</option>
+                        <option value="general_announcement" {% if post.category == "general_announcement" %}selected{% endif %}>General Announcement</option>
+                        <option value="other" {% if post.category == "other" %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+
+                <div class="news-form-group">
+                    <label for="severity">Severity *</label>
+                    <select id="severity" name="severity" required>
+                        <option value="low" {% if post.severity == "low" %}selected{% endif %}>Low</option>
+                        <option value="moderate" {% if post.severity == "moderate" %}selected{% endif %}>Moderate</option>
+                        <option value="high" {% if post.severity == "high" %}selected{% endif %}>High</option>
+                        <option value="critical" {% if post.severity == "critical" %}selected{% endif %}>Critical</option>
+                    </select>
+                </div>
+
+                <div class="news-form-group">
+                    <label for="state">State *</label>
+                    <select id="state" name="state" required>
+                        <option value="">Select State</option>
+                        <option value="Arunachal Pradesh" {% if post.state == "Arunachal Pradesh" %}selected{% endif %}>Arunachal Pradesh</option>
+                        <option value="Assam" {% if post.state == "Assam" %}selected{% endif %}>Assam</option>
+                        <option value="Manipur" {% if post.state == "Manipur" %}selected{% endif %}>Manipur</option>
+                        <option value="Meghalaya" {% if post.state == "Meghalaya" %}selected{% endif %}>Meghalaya</option>
+                        <option value="Mizoram" {% if post.state == "Mizoram" %}selected{% endif %}>Mizoram</option>
+                        <option value="Nagaland" {% if post.state == "Nagaland" %}selected{% endif %}>Nagaland</option>
+                        <option value="Sikkim" {% if post.state == "Sikkim" %}selected{% endif %}>Sikkim</option>
+                        <option value="Tripura" {% if post.state == "Tripura" %}selected{% endif %}>Tripura</option>
+                    </select>
+                </div>
+
+                <div class="news-form-group">
+                    <label for="location_select">Place / Location *</label>
+                    <select id="location_select" disabled>
+                        <option value="">Select a state first</option>
+                    </select>
+
+                    <input
+                        type="text"
+                        id="location_manual"
+                        value="{{ post.location }}"
+                        placeholder="Enter place manually if it is not listed"
+                        style="display: none; margin-top: 10px;">
+
+                    <small id="location_message">
+                        Select a state to load available places.
+                    </small>
+                </div>
+
+                <div class="news-form-group">
+                    <label for="source">Information Source</label>
+                    <input
+                        type="text"
+                        id="source"
+                        name="source"
+                        value="{{ post.source }}">
+                </div>
+
+                <div class="news-form-group">
+                    <label for="status">Publication Status *</label>
+                    <select id="status" name="status" required>
+                        <option value="draft" {% if post.status == "draft" %}selected{% endif %}>Draft</option>
+                        <option value="published" {% if post.status == "published" %}selected{% endif %}>Published</option>
+                        <option value="archived" {% if post.status == "archived" %}selected{% endif %}>Archived</option>
+                    </select>
+                </div>
+
+            </div>
+
+            {% if post.image %}
+                <div class="news-form-group">
+                    <label>Current Image</label>
+                    <img
+                        src="{{ post.image.url }}"
+                        alt="{{ post.heading }}"
+                        style="width: 100%; max-width: 350px; border-radius: 10px;">
+                </div>
+            {% endif %}
+
+            <div class="news-form-group">
+                <label for="image">Replace Image (Optional)</label>
+                <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    accept="image/*">
+            </div>
+
+            <button type="submit" class="news-btn">
+                Save Changes
+            </button>
+
+            <a href="{% url 'news:news_feed' %}"
+               class="news-btn news-btn-outline">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const stateSelect = document.getElementById("state");
+    const locationSelect = document.getElementById("location_select");
+    const locationManual = document.getElementById("location_manual");
+    const locationMessage = document.getElementById("location_message");
+
+    const existingLocation = "{{ post.location|escapejs }}";
+
+    function showManualInput(message) {
+        locationSelect.disabled = true;
+        locationSelect.removeAttribute("name");
+
+        locationManual.style.display = "block";
+        locationManual.name = "location";
+        locationManual.required = true;
+
+        locationMessage.textContent = message;
+    }
+
+    function showLocationDropdown() {
+        locationManual.style.display = "none";
+        locationManual.removeAttribute("name");
+        locationManual.required = false;
+
+        locationSelect.name = "location";
+        locationSelect.disabled = false;
+    }
+
+    async function loadLocations(state, preserveLocation = "") {
+        locationSelect.innerHTML = '<option value="">Loading places...</option>';
+        locationSelect.disabled = true;
+        locationSelect.removeAttribute("name");
+
+        locationManual.style.display = "none";
+        locationManual.removeAttribute("name");
+        locationManual.required = false;
+
+        if (!state) {
+            locationSelect.innerHTML = '<option value="">Select a state first</option>';
+            locationMessage.textContent = "Select a state to load available places.";
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/locations/locations/?state=${encodeURIComponent(state)}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Could not load locations.");
+            }
+
+            const data = await response.json();
+            const locations = data.locations || [];
+
+            locationSelect.innerHTML = '<option value="">Select Place</option>';
+
+            if (locations.length > 0) {
+                locations.forEach(function (place) {
+                    const option = document.createElement("option");
+                    option.value = place;
+                    option.textContent = place;
+                    locationSelect.appendChild(option);
+                });
+
+                const matchingPlace = locations.find(
+                    place => place.toLowerCase() === preserveLocation.toLowerCase()
+                );
+
+                if (matchingPlace) {
+                    locationSelect.value = matchingPlace;
+                    showLocationDropdown();
+                    locationMessage.textContent = "Choose a place from the available locations.";
+                } else if (preserveLocation) {
+                    showManualInput("The saved place is not in this state's list. You can keep or edit it manually.");
+                } else {
+                    showLocationDropdown();
+                    locationMessage.textContent = "Choose a place from the available locations.";
+                }
+            } else {
+                showManualInput("No places were found for this state. Enter the place manually.");
+            }
+
+        } catch (error) {
+            locationSelect.innerHTML = '<option value="">Places unavailable</option>';
+            showManualInput("Could not load places. Please enter the location manually.");
+        }
+    }
+
+    stateSelect.addEventListener("change", function () {
+        locationManual.value = "";
+        loadLocations(stateSelect.value);
+    });
+
+    locationSelect.addEventListener("change", function () {
+        if (locationSelect.value) {
+            locationMessage.textContent = "Selected place: " + locationSelect.value;
+        }
+    });
+
+    loadLocations(stateSelect.value, existingLocation);
+});
+</script>
+
+{% endblock %}

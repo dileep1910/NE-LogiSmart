@@ -1,0 +1,184 @@
+
+{% extends "news/base_news.html" %}
+
+{% block title %}Review Incident Reports | NE-LogiSmart{% endblock %}
+
+{% block content %}
+
+<section class="news-container">
+
+    <div class="news-heading">
+        <span class="news-label">ADMINISTRATION</span>
+        <h1>Incident Report Management</h1>
+        <p>
+            Review community-submitted incidents and verify information
+            before taking further action.
+        </p>
+    </div>
+
+    <div class="news-actions">
+        <a href="{% url 'news:create_news' %}" class="news-btn">
+            + Publish News
+        </a>
+
+        <a href="{% url 'news:news_feed' %}"
+           class="news-btn news-btn-outline">
+            Back to News
+        </a>
+    </div>
+
+    {% if reports %}
+
+        <div class="report-list">
+
+            {% for report in reports %}
+
+                <article class="report-card">
+
+                    <div class="report-card-meta">
+
+                        <span class="news-tag">
+                            {{ report.get_category_display }}
+                        </span>
+
+                        <span class="report-status status-{{ report.status }}">
+                            {{ report.get_status_display }}
+                        </span>
+
+                    </div>
+
+                    <h3>{{ report.heading }}</h3>
+
+                    <p>{{ report.description }}</p>
+
+                    <div class="report-card-meta">
+                        <span>
+                            Reporter: {{ report.reported_by.username }}
+                        </span>
+
+                        <span>
+                            📍 {{ report.location }},
+                            {{ report.district }}, {{ report.state }}
+                        </span>
+
+                        <span>
+                            Submitted:
+                            {{ report.created_at|date:"d M Y, h:i A" }}
+                        </span>
+                    </div>
+
+                    {% if report.image %}
+                        <div class="news-form-group">
+                            <img
+                                src="{{ report.image.url }}"
+                                alt="Incident photograph"
+                                style="width: 100%; max-width: 400px; border-radius: 10px;">
+                        </div>
+                    {% endif %}
+
+                    {% if report.status == "pending" %}
+
+                        <form
+                            method="POST"
+                            action="{% url 'news:review_report' report.pk %}"
+                            class="news-form-card"
+                            style="margin-top: 18px; padding: 20px;">
+
+                            {% csrf_token %}
+
+                            <div class="news-form-group">
+                                <label for="review_notes_{{ report.pk }}">
+                                    Admin Review Notes
+                                </label>
+
+                                <textarea
+                                    id="review_notes_{{ report.pk }}"
+                                    name="review_notes"
+                                    placeholder="Enter review comments (optional)..."></textarea>
+                            </div>
+
+                            <div class="news-actions">
+
+                                <button
+                                    type="submit"
+                                    name="decision"
+                                    value="verified"
+                                    class="news-btn">
+                                    Verify Report
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    name="decision"
+                                    value="rejected"
+                                    class="news-btn news-btn-danger">
+                                    Reject Report
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    {% else %}
+
+                        <div class="news-location">
+                            <strong>Review Information</strong>
+
+                            {% if report.reviewed_by %}
+                                <p>
+                                    Reviewed by:
+                                    {{ report.reviewed_by.username }}
+                                </p>
+                            {% endif %}
+
+                            {% if report.reviewed_at %}
+                                <p>
+                                    Reviewed on:
+                                    {{ report.reviewed_at|date:"d M Y, h:i A" }}
+                                </p>
+                            {% endif %}
+
+                            {% if report.review_notes %}
+                                <p>{{ report.review_notes }}</p>
+                            {% endif %}
+                        </div>
+
+                    {% endif %}
+
+                    <!-- DELETE INCIDENT -->
+                    <form
+                        method="POST"
+                        action="{% url 'news:delete_report' report.pk %}"
+                        style="margin-top: 18px;"
+                        onsubmit="return confirm('Are you sure you want to permanently delete this incident report? It will also disappear from the reporter’s My Reports page.');">
+
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="news-btn news-btn-danger">
+                            Delete Incident
+                        </button>
+
+                    </form>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="news-empty">
+            <h3>No Incident Reports Found</h3>
+            <p>
+                There are currently no user-submitted incident reports.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

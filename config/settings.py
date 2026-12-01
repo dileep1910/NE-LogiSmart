@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "logistics",
     "accessibility",
     "ai_engine",
+    "news",
 ]
 
 
@@ -178,6 +179,15 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+
+
+# =========================================================
+# MEDIA FILES (UPLOADED IMAGES)
+# =========================================================
+
+MEDIA_URL = "/media/"
+
+MEDIA_ROOT = BASE_DIR / "media"
 
 
 # =========================================================

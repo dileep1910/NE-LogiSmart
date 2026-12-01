@@ -78,12 +78,15 @@
         }
 
         .dashboard-card {
+            display: block;
             padding: 30px;
             background: white;
             border: 1px solid var(--border);
             border-radius: 14px;
             transition: 0.3s;
             min-height: 220px;
+            text-decoration: none;
+            color: inherit;
         }
 
         .dashboard-card:hover {
@@ -118,13 +121,18 @@
 
         .feature-status {
             display: inline-block;
-            background: #f1f5f9;
-            color: var(--muted);
+            background: #e7f8f2;
+            color: var(--teal-dark);
             padding: 5px 10px;
             border-radius: 20px;
             font-size: 10px;
             font-weight: 700;
             margin-top: 16px;
+        }
+
+        .coming-soon {
+            background: #f1f5f9;
+            color: var(--muted);
         }
 
         .admin-notice {
@@ -182,6 +190,7 @@
             <a href="{% url 'home' %}">Home</a>
             <a href="{% url 'home' %}#about">About</a>
             <a href="{% url 'home' %}#services">Features</a>
+            <a href="{% url 'news:news_feed' %}">News &amp; Incidents</a>
             <a href="{% url 'home' %}#contact">Contact</a>
         </div>
 
@@ -253,28 +262,30 @@
                     View registered users, inspect account details
                     and manage platform users.
                 </p>
-                <span class="feature-status">Coming Soon</span>
+                <span class="feature-status coming-soon">Coming Soon</span>
             </article>
 
-            <article class="dashboard-card">
+            <a href="{% url 'news:create_news' %}"
+               class="dashboard-card">
                 <div class="card-icon">▤</div>
                 <h3>News Management</h3>
                 <p>
-                    Publish, edit and archive official news,
-                    road updates and incident announcements.
+                    Publish official news, edit announcements
+                    and manage published news updates.
                 </p>
-                <span class="feature-status">Coming Soon</span>
-            </article>
+                <span class="feature-status">Available</span>
+            </a>
 
-            <article class="dashboard-card">
+            <a href="{% url 'news:admin_reports' %}"
+               class="dashboard-card">
                 <div class="card-icon">⚑</div>
                 <h3>Incident Verification</h3>
                 <p>
-                    Review user-submitted incident reports
-                    and verify information before publication.
+                    Review user-submitted incident reports,
+                    verify information, reject or delete reports.
                 </p>
-                <span class="feature-status">Coming Soon</span>
-            </article>
+                <span class="feature-status">Available</span>
+            </a>
 
             <article class="dashboard-card">
                 <div class="card-icon">↗</div>
@@ -283,7 +294,7 @@
                     Monitor route searches, journey patterns
                     and logistics activity.
                 </p>
-                <span class="feature-status">Coming Soon</span>
+                <span class="feature-status coming-soon">Coming Soon</span>
             </article>
 
             <article class="dashboard-card">
@@ -293,7 +304,7 @@
                     Review user statistics, route activity
                     and platform performance.
                 </p>
-                <span class="feature-status">Coming Soon</span>
+                <span class="feature-status coming-soon">Coming Soon</span>
             </article>
 
             <article class="dashboard-card">
@@ -303,16 +314,16 @@
                     Oversee platform information and
                     administrative operations.
                 </p>
-                <span class="feature-status">Coming Soon</span>
+                <span class="feature-status coming-soon">Coming Soon</span>
             </article>
 
         </div>
 
         <div class="admin-notice">
             <strong>Administrator access</strong>
-            You are viewing the administration dashboard.
-            Administrative tools will be connected as their
-            respective development stages are completed.
+            News publishing and incident verification are available.
+            Additional analytics and management tools are planned
+            for the next development stage.
         </div>
 
     </section>

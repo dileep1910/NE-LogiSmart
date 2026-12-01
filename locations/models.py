@@ -20,6 +20,12 @@ class Location(models.Model):
 
     state = models.CharField(max_length=100)
 
+    district = models.CharField(
+        max_length=100,
+        blank=True,
+        db_index=True
+    )
+
     latitude = models.FloatField()
 
     longitude = models.FloatField()
@@ -27,7 +33,7 @@ class Location(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["state", "name"]
+        ordering = ["state", "district", "name"]
 
         constraints = [
             models.UniqueConstraint(
@@ -42,4 +48,4 @@ class Location(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.name}, {self.state}"
+        return f"{self.name}, {self.district}, {self.state}"

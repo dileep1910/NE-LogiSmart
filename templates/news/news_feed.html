@@ -1,0 +1,148 @@
+
+{% extends "news/base_news.html" %}
+
+{% block title %}News & Incidents | NE-LogiSmart{% endblock %}
+
+{% block content %}
+
+<section class="news-container">
+
+    <div class="news-heading">
+        <span class="news-label">NORTHEAST INDIA • LIVE UPDATES</span>
+        <h1>News & Incident Updates</h1>
+        <p>
+            Stay informed about road conditions, accidents, landslides,
+            weather alerts and important transport announcements.
+        </p>
+    </div>
+
+    <div class="news-actions">
+
+        {% if user.is_authenticated %}
+            {% if user.profile.role == "USER" %}
+                <a href="{% url 'news:submit_report' %}"
+                   class="news-btn">
+                    + Report an Incident
+                </a>
+
+                <a href="{% url 'news:my_reports' %}"
+                   class="news-btn news-btn-secondary">
+                    My Reports
+                </a>
+            {% endif %}
+
+            {% if user.profile.role == "ADMIN" %}
+                <a href="{% url 'news:create_news' %}"
+                   class="news-btn">
+                    + Publish News
+                </a>
+
+                <a href="{% url 'news:admin_reports' %}"
+                   class="news-btn news-btn-secondary">
+                    Review Incident Reports
+                </a>
+
+                <a href="/admin/news/"
+                   class="news-btn news-btn-outline">
+                    Manage News
+                </a>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'accounts:login' %}"
+               class="news-btn">
+                Login to Report an Incident
+            </a>
+        {% endif %}
+
+    </div>
+
+    {% if news_posts %}
+
+        <div class="news-grid">
+
+            {% for post in news_posts %}
+
+                <article class="news-card">
+
+                    {% if post.image %}
+                        <img
+                            src="{{ post.image.url }}"
+                            alt="{{ post.heading }}"
+                            class="news-card-image">
+                    {% else %}
+                        <div class="news-card-placeholder">
+                            📰
+                        </div>
+                    {% endif %}
+
+                    <div class="news-card-body">
+
+                        <div class="news-card-meta">
+
+                            <span class="news-tag">
+                                {{ post.get_category_display }}
+                            </span>
+
+                            <span class="severity severity-{{ post.severity }}">
+                                {{ post.get_severity_display }}
+                            </span>
+
+                        </div>
+
+                        <h2>{{ post.heading }}</h2>
+
+                        <p>
+                            {{ post.description|truncatewords:25 }}
+                        </p>
+
+                        <div class="news-card-meta">
+                            <span>
+                                📍
+                                {% if post.location %}
+                                    {{ post.location }},
+                                {% endif %}
+                                {{ post.district }}, {{ post.state }}
+                            </span>
+                        </div>
+
+                        <div class="news-card-meta">
+                            <span>
+                                🕒
+                                {% if post.published_at %}
+                                    {{ post.published_at|date:"d M Y, h:i A" }}
+                                {% else %}
+                                    {{ post.created_at|date:"d M Y, h:i A" }}
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="news-card-footer">
+                            <a href="{% url 'news:news_detail' post.pk %}"
+                               class="news-btn news-btn-outline">
+                                Read Full Update →
+                            </a>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="news-empty">
+            <h3>No News Updates Yet</h3>
+            <p>
+                There are currently no published news or incident updates.
+                Please check again later.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

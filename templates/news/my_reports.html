@@ -1,0 +1,94 @@
+
+{% extends "news/base_news.html" %}
+
+{% block title %}My Incident Reports | NE-LogiSmart{% endblock %}
+
+{% block content %}
+
+<section class="news-container">
+
+    <div class="news-heading">
+        <span class="news-label">YOUR ACTIVITY</span>
+        <h1>My Incident Reports</h1>
+        <p>
+            View your submitted incident reports and check their
+            latest review status.
+        </p>
+    </div>
+
+    {% if reports %}
+
+        <div class="report-list">
+
+            {% for report in reports %}
+
+                <article class="report-card">
+
+                    <div class="report-card-meta">
+
+                        <span class="news-tag">
+                            {{ report.get_category_display }}
+                        </span>
+
+                        <span class="report-status status-{{ report.status }}">
+                            {{ report.get_status_display }}
+                        </span>
+
+                    </div>
+
+                    <h3>{{ report.heading }}</h3>
+
+                    <p>
+                        {{ report.description|truncatewords:30 }}
+                    </p>
+
+                    <div class="report-card-meta">
+                        <span>
+                            📍
+                            {% if report.location %}
+                                {{ report.location }},
+                            {% endif %}
+                            {{ report.district }}, {{ report.state }}
+                        </span>
+
+                        <span>
+                            Submitted:
+                            {{ report.created_at|date:"d M Y, h:i A" }}
+                        </span>
+                    </div>
+
+                    {% if report.review_notes %}
+                        <div class="news-location">
+                            <strong>Admin Review Notes</strong>
+                            <p>{{ report.review_notes }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if report.reviewed_at %}
+                        <p>
+                            Reviewed on:
+                            {{ report.reviewed_at|date:"d M Y, h:i A" }}
+                        </p>
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="news-empty">
+            <h3>No Reports Submitted Yet</h3>
+            <p>
+                You haven't submitted any incident reports yet.
+                Your submitted reports will appear here.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

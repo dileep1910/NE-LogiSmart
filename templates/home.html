@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -30,6 +31,12 @@
                 <a href="{% url 'home' %}#home">Home</a>
                 <a href="{% url 'home' %}#about">About</a>
                 <a href="{% url 'home' %}#services">Features</a>
+
+                <!-- News and Incidents -->
+                <a href="{% url 'news:news_feed' %}">
+                    News &amp; Incidents
+                </a>
+
                 <a href="{% url 'home' %}#contact">Contact</a>
             </div>
 
@@ -298,6 +305,23 @@
                     <p>
                         Compare available routes using travel time,
                         transportation cost, and reliability.
+                    </p>
+
+                </a>
+
+
+                <!-- NEWS AND INCIDENTS -->
+
+                <a href="{% url 'news:news_feed' %}" class="feature-card">
+
+                    <div class="feature-icon">⚠</div>
+
+                    <h3>News &amp; Incidents</h3>
+
+                    <p>
+                        Stay informed about accidents, landslides,
+                        road closures, weather alerts, and other
+                        important transportation updates.
                     </p>
 
                 </a>

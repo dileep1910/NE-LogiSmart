@@ -80,12 +80,15 @@
 
         .dashboard-card {
             position: relative;
+            display: block;
             padding: 30px;
             background: white;
             border: 1px solid var(--border);
             border-radius: 14px;
             transition: 0.3s;
             min-height: 220px;
+            text-decoration: none;
+            color: inherit;
         }
 
         .dashboard-card:hover {
@@ -120,8 +123,8 @@
 
         .feature-status {
             display: inline-block;
-            background: #f1f5f9;
-            color: var(--muted);
+            background: #e7f8f2;
+            color: var(--teal-dark);
             padding: 5px 10px;
             border-radius: 20px;
             font-size: 10px;
@@ -184,6 +187,7 @@
             <a href="{% url 'home' %}">Home</a>
             <a href="{% url 'home' %}#about">About</a>
             <a href="{% url 'home' %}#services">Features</a>
+            <a href="{% url 'news:news_feed' %}">News &amp; Incidents</a>
             <a href="{% url 'home' %}#contact">Contact</a>
         </div>
 
@@ -243,79 +247,89 @@
             <span class="section-label">YOUR WORKSPACE</span>
             <h2>Explore Your Dashboard</h2>
             <p>
-                Access the tools and information designed
-                to make your logistics planning smarter.
+                Access the tools and information available
+                on NE-LogiSmart.
             </p>
         </div>
 
         <div class="dashboard-grid">
 
-            <article class="dashboard-card">
+            <a href="{% url 'route_planner' %}" class="dashboard-card">
                 <div class="card-icon">↗</div>
                 <h3>Smart Route Planning</h3>
                 <p>
                     Compare routes using distance, estimated
                     travel time, cost and route-risk information.
                 </p>
-                <span class="feature-status">Coming Soon</span>
-            </article>
+                <span class="feature-status">Available</span>
+            </a>
 
-            <article class="dashboard-card">
+            <a href="{% url 'route_planner' %}" class="dashboard-card">
                 <div class="card-icon">⛽</div>
-                <h3>Fuel Stations</h3>
+                <h3>Fuel Stations &amp; Emergency Services</h3>
                 <p>
-                    Discover fuel stations and useful stops
-                    along your planned journeys.
+                    Explore fuel stations, hospitals and police
+                    facilities relevant to your journeys.
                 </p>
-                <span class="feature-status">Coming Soon</span>
-            </article>
+                <span class="feature-status">Available</span>
+            </a>
 
-            <article class="dashboard-card">
+            <a href="{% url 'route_planner' %}" class="dashboard-card">
                 <div class="card-icon">₹</div>
                 <h3>Cost Estimator</h3>
                 <p>
-                    Estimate transportation expenses based on
-                    cargo weight, vehicle type and distance.
+                    Estimate transportation expenses using
+                    cargo weight, vehicle details and distance.
                 </p>
-                <span class="feature-status">Coming Soon</span>
-            </article>
+                <span class="feature-status">Available</span>
+            </a>
 
-            <article class="dashboard-card">
+            <a href="{% url 'news:news_feed' %}" class="dashboard-card">
                 <div class="card-icon">▤</div>
-                <h3>News & Incidents</h3>
+                <h3>News &amp; Incidents</h3>
                 <p>
                     Stay informed about accidents, landslides,
                     road damage and other important updates.
                 </p>
-                <span class="feature-status">Coming Soon</span>
-            </article>
+                <span class="feature-status">Available</span>
+            </a>
 
-            <article class="dashboard-card">
+            <a href="{% url 'route_planner' %}" class="dashboard-card">
                 <div class="card-icon">⌖</div>
-                <h3>Saved Routes</h3>
+                <h3>Saved Routes &amp; Route History</h3>
                 <p>
-                    Keep track of previously searched journeys
-                    and access your preferred routes.
+                    Access your previously searched journeys
+                    and saved route information.
                 </p>
-                <span class="feature-status">Coming Soon</span>
-            </article>
+                <span class="feature-status">Available</span>
+            </a>
 
-            <article class="dashboard-card">
+            <a href="{% url 'news:submit_report' %}" class="dashboard-card">
                 <div class="card-icon">⚑</div>
                 <h3>Report an Incident</h3>
                 <p>
                     Submit reports about road conditions,
                     accidents and transportation disruptions.
                 </p>
-                <span class="feature-status">Coming Soon</span>
-            </article>
+                <span class="feature-status">Available</span>
+            </a>
+
+            <a href="{% url 'news:my_reports' %}" class="dashboard-card">
+                <div class="card-icon">☷</div>
+                <h3>My Incident Reports</h3>
+                <p>
+                    View your submitted incident reports and
+                    check their verification status.
+                </p>
+                <span class="feature-status">Available</span>
+            </a>
 
         </div>
 
         <div class="dashboard-notice">
             <strong>Welcome to NE-LogiSmart!</strong>
-            Your dashboard is ready. Individual tools and services
-            will become available as development progresses.
+            Your route planning, cost estimation, facility discovery
+            and incident reporting tools are available.
         </div>
 
     </section>

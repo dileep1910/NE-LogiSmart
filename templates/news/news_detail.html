@@ -1,0 +1,78 @@
+
+{% extends "news/base_news.html" %}
+
+{% block title %}{{ post.heading }} | NE-LogiSmart{% endblock %}
+
+{% block content %}
+
+<section class="news-container">
+
+    <div class="news-actions">
+        <a href="{% url 'news:news_feed' %}"
+           class="news-btn news-btn-outline">
+            ← Back to News
+        </a>
+    </div>
+
+    <article class="news-detail">
+
+        <span class="news-label">NEWS & INCIDENT UPDATE</span>
+
+        <div class="news-card-meta">
+
+            <span class="news-tag">
+                {{ post.get_category_display }}
+            </span>
+
+            <span class="severity severity-{{ post.severity }}">
+                {{ post.get_severity_display }}
+            </span>
+
+        </div>
+
+        <h1>{{ post.heading }}</h1>
+
+        <div class="news-card-meta">
+            <span>
+                Published:
+                {% if post.published_at %}
+                    {{ post.published_at|date:"d M Y, h:i A" }}
+                {% else %}
+                    {{ post.created_at|date:"d M Y, h:i A" }}
+                {% endif %}
+            </span>
+        </div>
+
+        {% if post.image %}
+            <img
+                src="{{ post.image.url }}"
+                alt="{{ post.heading }}"
+                class="news-detail-image">
+        {% endif %}
+
+        <div class="news-location">
+            <strong>Incident Location</strong>
+            <p>
+                {% if post.location %}
+                    {{ post.location }},
+                {% endif %}
+                {{ post.district }}, {{ post.state }}
+            </p>
+        </div>
+
+        <div class="news-detail-description">
+            {{ post.description }}
+        </div>
+
+        {% if post.source %}
+            <div class="news-location">
+                <strong>Information Source</strong>
+                <p>{{ post.source }}</p>
+            </div>
+        {% endif %}
+
+    </article>
+
+</section>
+
+{% endblock %}

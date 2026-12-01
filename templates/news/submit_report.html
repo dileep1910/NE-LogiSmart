@@ -1,0 +1,309 @@
+
+{% extends "news/base_news.html" %}
+
+{% block title %}Report an Incident | NE-LogiSmart{% endblock %}
+
+{% block content %}
+
+<section class="news-container">
+
+    <div class="news-heading">
+        <span class="news-label">COMMUNITY REPORTING</span>
+        <h1>Report a Road Incident</h1>
+        <p>
+            Help other travellers by reporting accidents, landslides,
+            road damage and other transport-related incidents.
+        </p>
+    </div>
+
+    <div class="news-form-card">
+
+        <form method="POST" enctype="multipart/form-data" id="incidentForm">
+
+            {% csrf_token %}
+
+            <div class="news-form-group">
+                <label for="heading">Incident Heading *</label>
+                <input
+                    type="text"
+                    id="heading"
+                    name="heading"
+                    maxlength="250"
+                    placeholder="Example: Landslide near NH-10"
+                    required>
+            </div>
+
+            <div class="news-form-group">
+                <label for="description">Incident Description *</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    placeholder="Describe what happened and any impact on road travel..."
+                    required></textarea>
+            </div>
+
+            <div class="news-form-grid">
+
+                <div class="news-form-group">
+                    <label for="category">Incident Category *</label>
+
+                    <select id="category" name="category" required>
+                        <option value="">Select Category</option>
+                        <option value="accident">Accident</option>
+                        <option value="landslide">Landslide</option>
+                        <option value="natural_disaster">Natural Disaster</option>
+                        <option value="road_damage">Road Damage</option>
+                        <option value="vehicle_breakdown">Vehicle Breakdown</option>
+                        <option value="road_closure">Road Closure</option>
+                        <option value="weather_alert">Weather Alert</option>
+                        <option value="government_advisory">Government Advisory</option>
+                        <option value="general_announcement">General Announcement</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <!-- STATE -->
+                <div class="news-form-group">
+                    <label for="state">State *</label>
+
+                    <select id="state" name="state" required>
+                        <option value="">Select State</option>
+                        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                        <option value="Assam">Assam</option>
+                        <option value="Manipur">Manipur</option>
+                        <option value="Meghalaya">Meghalaya</option>
+                        <option value="Mizoram">Mizoram</option>
+                        <option value="Nagaland">Nagaland</option>
+                        <option value="Sikkim">Sikkim</option>
+                        <option value="Tripura">Tripura</option>
+                    </select>
+                </div>
+
+                <!-- SPECIFIC LOCATION -->
+                <div class="news-form-group">
+                    <label for="location_select">Place / Location *</label>
+
+                    <select id="location_select" required disabled>
+                        <option value="">Select State First</option>
+                    </select>
+
+                    <input
+                        type="text"
+                        id="location_manual"
+                        placeholder="Enter road, village, highway or landmark"
+                        style="display:none;"
+                        disabled>
+
+                    <small class="news-form-help" id="location_help">
+                        Select a state to load available places.
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="news-form-group">
+                <label for="image">Upload Incident Photograph (Optional)</label>
+
+                <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    accept="image/*">
+
+                <small class="news-form-help">
+                    Upload a photograph that helps identify the incident.
+                </small>
+            </div>
+
+            <button type="submit" class="news-btn">
+                Submit Incident Report
+            </button>
+
+            <a href="{% url 'news:news_feed' %}"
+               class="news-btn news-btn-outline">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("incidentForm");
+
+    const stateSelect = document.getElementById("state");
+
+    const locationSelect = document.getElementById("location_select");
+    const locationManual = document.getElementById("location_manual");
+
+    const locationHelp = document.getElementById("location_help");
+
+    // Reset the location controls.
+    function resetLocation() {
+
+        locationSelect.innerHTML = "";
+        locationSelect.add(
+            new Option("Select State First", "")
+        );
+
+        locationSelect.disabled = true;
+        locationSelect.required = true;
+        locationSelect.removeAttribute("name");
+
+        locationManual.value = "";
+        locationManual.disabled = true;
+        locationManual.required = false;
+        locationManual.removeAttribute("name");
+        locationManual.style.display = "none";
+
+        locationSelect.style.display = "block";
+    }
+
+    // Show manual location input.
+    function showManualInput(message) {
+
+        locationSelect.style.display = "none";
+        locationSelect.disabled = true;
+        locationSelect.required = false;
+        locationSelect.removeAttribute("name");
+
+        locationManual.style.display = "block";
+        locationManual.disabled = false;
+        locationManual.required = true;
+        locationManual.name = "location";
+
+        locationHelp.textContent = message;
+    }
+
+    // Load places belonging to the selected state.
+    async function loadLocations(state) {
+
+        resetLocation();
+
+        locationSelect.innerHTML = "";
+        locationSelect.add(
+            new Option("Loading places...", "")
+        );
+
+        locationHelp.textContent =
+            "Loading available places in " + state + "...";
+
+        try {
+
+            const response = await fetch(
+                `/locations/locations/?state=${encodeURIComponent(state)}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Location request failed");
+            }
+
+            const data = await response.json();
+
+            if (!data.locations || data.locations.length === 0) {
+
+                showManualInput(
+                    "No places available for this state. Enter the location manually."
+                );
+
+                return;
+            }
+
+            // Populate location dropdown.
+            locationSelect.innerHTML = "";
+
+            locationSelect.add(
+                new Option("Select Place", "")
+            );
+
+            data.locations.forEach(function (location) {
+
+                locationSelect.add(
+                    new Option(location, location)
+                );
+
+            });
+
+            // Manual entry option.
+            locationSelect.add(
+                new Option("Other - Enter Manually", "__other__")
+            );
+
+            locationSelect.disabled = false;
+            locationSelect.required = true;
+            locationSelect.name = "location";
+
+            locationHelp.textContent =
+                data.locations.length +
+                " places available in " + state + ".";
+
+        } catch (error) {
+
+            showManualInput(
+                "Location data could not be loaded. Enter the location manually."
+            );
+
+        }
+    }
+
+    // State selection.
+    stateSelect.addEventListener("change", function () {
+
+        const selectedState = this.value;
+
+        resetLocation();
+
+        locationHelp.textContent = selectedState
+            ? "Loading places..."
+            : "Select a state to load available places.";
+
+        if (selectedState) {
+            loadLocations(selectedState);
+        }
+
+    });
+
+    // Manual location selection.
+    locationSelect.addEventListener("change", function () {
+
+        if (this.value === "__other__") {
+
+            showManualInput(
+                "Enter the road, village, highway or landmark manually."
+            );
+
+        }
+
+    });
+
+    // Final form validation.
+    form.addEventListener("submit", function (event) {
+
+        const locationValue = locationSelect.disabled
+            ? locationManual.value.trim()
+            : locationSelect.value;
+
+        if (!locationValue || locationValue === "__other__") {
+
+            event.preventDefault();
+
+            alert("Please select or enter a place.");
+
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock %}
