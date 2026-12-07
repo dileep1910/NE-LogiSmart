@@ -5,11 +5,13 @@ Django settings for NE-LogiSmart.
 
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
+import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load environment variables from project root .env
+# Load local environment variables.
 load_dotenv(BASE_DIR / ".env")
 
 
@@ -21,24 +23,29 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 
 if not SECRET_KEY:
     raise ValueError(
-        "DJANGO_SECRET_KEY environment variable is not set. "
-        "Set it before running the Django server."
+        "DJANGO_SECRET_KEY environment variable is not set."
     )
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = os.environ.get(
-    "DJANGO_ALLOWED_HOSTS",
-    "localhost,127.0.0.1"
-).split(",")
-
 ALLOWED_HOSTS = [
     host.strip()
-    for host in ALLOWED_HOSTS
+    for host in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS",
+        "localhost,127.0.0.1,ne-logismart.onrender.com"
+    ).split(",")
     if host.strip()
 ]
 
-# Admin registration secret (server-side only)
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS",
+        "https://ne-logismart.onrender.com"
+    ).split(",")
+    if origin.strip()
+]
+
 ADMIN_REGISTRATION_CODE = os.environ.get(
     "ADMIN_REGISTRATION_CODE"
 )
@@ -49,7 +56,6 @@ ADMIN_REGISTRATION_CODE = os.environ.get(
 # =========================================================
 
 INSTALLED_APPS = [
-    # Django built-in apps
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -57,7 +63,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    # NE-LogiSmart apps
     "accounts",
     "locations",
     "logistics",
@@ -74,6 +79,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -119,10 +125,12 @@ TEMPLATES = [
 # =========================================================
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+        conn_health_checks=True,
+        ssl_require=not DEBUG,
+    )
 }
 
 
@@ -181,14 +189,38 @@ STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
+
 
 # =========================================================
-# MEDIA FILES (UPLOADED IMAGES)
+# MEDIA FILES
 # =========================================================
 
 MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR / "media"
+
+
+# =========================================================
+# PRODUCTION SECURITY
+# =========================================================
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+SECURE_SSL_REDIRECT = not DEBUG
+
+SESSION_COOKIE_SECURE = not DEBUG
+
+CSRF_COOKIE_SECURE = not DEBUG
 
 
 # =========================================================
@@ -207,22 +239,17 @@ EMAIL_USE_TLS = True
 
 EMAIL_USE_SSL = False
 
-# Gmail account used to send contact notifications.
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
 
-# Gmail App Password (not your normal Gmail password).
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
 
-# Default sender address.
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
-# Recipient address for NE-LogiSmart contact messages.
 CONTACT_EMAIL = os.environ.get(
     "CONTACT_EMAIL",
     "golidileepkumar33@gmail.com"
 )
 
-# SMTP connection timeout.
 EMAIL_TIMEOUT = 20
 
 
