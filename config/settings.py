@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "accessibility",
     "ai_engine",
     "news",
+    "contact_messages",
 ]
 
 
@@ -191,12 +192,38 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 
 # =========================================================
-# EMAIL
+# EMAIL CONFIGURATION - GMAIL SMTP
 # =========================================================
 
 EMAIL_BACKEND = (
-    "django.core.mail.backends.console.EmailBackend"
+    "django.core.mail.backends.smtp.EmailBackend"
 )
+
+EMAIL_HOST = "smtp.gmail.com"
+
+EMAIL_PORT = 587
+
+EMAIL_USE_TLS = True
+
+EMAIL_USE_SSL = False
+
+# Gmail account used to send contact notifications.
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
+
+# Gmail App Password (not your normal Gmail password).
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
+
+# Default sender address.
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+# Recipient address for NE-LogiSmart contact messages.
+CONTACT_EMAIL = os.environ.get(
+    "CONTACT_EMAIL",
+    "golidileepkumar33@gmail.com"
+)
+
+# SMTP connection timeout.
+EMAIL_TIMEOUT = 20
 
 
 # =========================================================

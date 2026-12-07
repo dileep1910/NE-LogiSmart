@@ -1,0 +1,245 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .cost-page {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 20px;
+        color: var(--text-primary, #f1f5f9);
+    }
+
+    .cost-header {
+        margin-bottom: 30px;
+    }
+
+    .cost-header h1 {
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .cost-header p {
+        color: var(--text-secondary, #94a3b8);
+    }
+
+    .cost-form,
+    .cost-result {
+        background: var(--card-bg, #172033);
+        border: 1px solid var(--border-color, #334155);
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .cost-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .cost-field label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .cost-field select,
+    .cost-field input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: white;
+    }
+
+    .cost-button {
+        margin-top: 24px;
+        padding: 13px 25px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .cost-button:hover {
+        background: #1d4ed8;
+    }
+
+    .cost-result {
+        text-align: center;
+        border-color: #2563eb;
+    }
+
+    .cost-result h2 {
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+
+    .cost-amount {
+        font-size: 42px;
+        font-weight: 800;
+        color: #38bdf8;
+    }
+
+    .cost-description {
+        margin-top: 12px;
+        color: var(--text-secondary, #94a3b8);
+        font-size: 13px;
+    }
+
+    .cost-error {
+        padding: 14px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        background: #7f1d1d;
+        color: #fecaca;
+    }
+
+    @media (max-width: 650px) {
+        .cost-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .cost-header h1 {
+            font-size: 24px;
+        }
+
+        .cost-amount {
+            font-size: 34px;
+        }
+    }
+</style>
+
+<div class="cost-page">
+
+    <div class="cost-header">
+        <h1>Transportation Cost Estimator</h1>
+        <p>
+            Estimate transportation expenses using road distance,
+            vehicle specifications and cargo weight.
+        </p>
+    </div>
+
+    {% if error %}
+        <div class="cost-error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST" class="cost-form">
+        {% csrf_token %}
+
+        <div class="cost-grid">
+
+            <div class="cost-field">
+                <label for="source">Source Location</label>
+
+                <select name="source" id="source" required>
+                    <option value="">Select source</option>
+
+                    {% for location in locations %}
+                        <option
+                            value="{{ location.pk }}"
+                            {% if source == location.pk|stringformat:"s" %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ location.name }}, {{ location.state }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="cost-field">
+                <label for="destination">Destination Location</label>
+
+                <select name="destination" id="destination" required>
+                    <option value="">Select destination</option>
+
+                    {% for location in locations %}
+                        <option
+                            value="{{ location.pk }}"
+                            {% if destination == location.pk|stringformat:"s" %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ location.name }}, {{ location.state }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="cost-field">
+                <label for="vehicle_profile">Vehicle Type</label>
+
+                <select
+                    name="vehicle_profile"
+                    id="vehicle_profile"
+                    required
+                >
+                    <option value="">Select vehicle</option>
+
+                    {% for vehicle in vehicle_profiles %}
+                        <option
+                            value="{{ vehicle.pk }}"
+                            {% if selected_vehicle_id == vehicle.pk|stringformat:"s" %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ vehicle.vehicle_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="cost-field">
+                <label for="cargo_weight_kg">
+                    Cargo Weight (kg)
+                </label>
+
+                <input
+                    type="number"
+                    name="cargo_weight_kg"
+                    id="cargo_weight_kg"
+                    min="0"
+                    step="0.01"
+                    value="{{ cargo_weight_kg }}"
+                    required
+                >
+            </div>
+
+        </div>
+
+        <button type="submit" class="cost-button">
+            Calculate Cost
+        </button>
+    </form>
+
+    {% if submitted and estimated_cost is not None %}
+
+        <div class="cost-result">
+            <h2>Estimated Transportation Cost</h2>
+
+            <div class="cost-amount">
+                ₹{{ estimated_cost|floatformat:2 }}
+            </div>
+
+            <p class="cost-description">
+                This is an estimated amount based on configured
+                vehicle operating costs and the generated road distance.
+                Actual expenses may vary with fuel prices, traffic,
+                tolls and road conditions.
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

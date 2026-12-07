@@ -1,0 +1,630 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuel & Emergency Services | NE-LogiSmart</title>
+
+    <link rel="stylesheet" href="{% static 'css/route_planner.css' %}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #334155;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* Header */
+
+        .header {
+            min-height: 70px;
+            padding: 14px 5%;
+            background: #142b4a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .brand-icon {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: #0f766e;
+            color: white;
+            font-weight: 800;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .back-link {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: #5eead4;
+        }
+
+        /* Main layout */
+
+        .main-container {
+            width: min(1050px, 92%);
+            margin: 42px auto;
+        }
+
+        .intro {
+            margin-bottom: 27px;
+        }
+
+        .section-label {
+            display: inline-block;
+            color: #0f766e;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+        }
+
+        .intro h1 {
+            margin: 0 0 12px;
+            color: #142b4a;
+            font-size: clamp(27px, 4vw, 36px);
+        }
+
+        .intro p {
+            max-width: 680px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Form card */
+
+        .planner-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+        }
+
+        .card-heading {
+            margin-bottom: 24px;
+            padding-bottom: 17px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-heading h2 {
+            margin: 0 0 7px;
+            color: #142b4a;
+            font-size: 20px;
+        }
+
+        .card-heading p {
+            margin: 0;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 21px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            color: #142b4a;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Native dropdown styling */
+
+        .form-group select {
+            display: block;
+            width: 100%;
+            height: 48px;
+            padding: 0 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #334155;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+            appearance: auto;
+        }
+
+        .form-group select:hover {
+            border-color: #94a3b8;
+        }
+
+        .form-group select:focus {
+            border-color: #0f766e;
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.10);
+        }
+
+        .form-group select option {
+            background: #ffffff;
+            color: #334155;
+            padding: 10px;
+        }
+
+        .field-help {
+            margin-top: 8px;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* Submit button */
+
+        .submit-button {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #0f766e;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .submit-button:hover {
+            background: #115e59;
+            transform: translateY(-1px);
+        }
+
+        /* Error message */
+
+        .message {
+            padding: 13px 15px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .error {
+            background: #fef2f2;
+            border-left: 4px solid #dc2626;
+            color: #991b1b;
+        }
+
+        .error p {
+            margin: 5px 0 0;
+        }
+
+        /* Results */
+
+        .results-section {
+            margin-top: 28px;
+            padding: 25px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+        }
+
+        .results-heading {
+            margin-bottom: 20px;
+        }
+
+        .results-heading h2 {
+            margin: 0 0 8px;
+            color: #142b4a;
+            font-size: 20px;
+        }
+
+        .results-heading p {
+            margin: 0;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .facility-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .facility-card {
+            padding: 21px 17px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .facility-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(15, 23, 42, 0.07);
+        }
+
+        .facility-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 13px;
+            border-radius: 12px;
+            font-size: 23px;
+        }
+
+        .fuel-icon {
+            background: #dcfce7;
+        }
+
+        .hospital-icon {
+            background: #fee2e2;
+        }
+
+        .police-icon {
+            background: #dbeafe;
+        }
+
+        .facility-card h3 {
+            margin: 0 0 11px;
+            color: #142b4a;
+            font-size: 14px;
+        }
+
+        .facility-count {
+            color: #0f766e;
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .facility-card p {
+            margin: 8px 0 0;
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .results-note {
+            margin-top: 19px;
+            padding: 13px 15px;
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            border-radius: 6px;
+            color: #334155;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* Footer */
+
+        .demo-note {
+            margin: 28px 0;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        /* Responsive layout */
+
+        @media (max-width: 650px) {
+
+            .header {
+                padding: 14px 4%;
+            }
+
+            .header-nav {
+                gap: 12px;
+            }
+
+            .main-container {
+                margin: 28px auto;
+            }
+
+            .planner-card,
+            .results-section {
+                padding: 19px;
+            }
+
+            .facility-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .facility-card {
+                display: grid;
+                grid-template-columns: 48px 1fr;
+                grid-template-rows: auto auto;
+                column-gap: 14px;
+                text-align: left;
+                align-items: center;
+            }
+
+            .facility-icon {
+                grid-row: 1 / 3;
+                margin: 0;
+            }
+
+            .facility-card h3 {
+                margin: 0;
+            }
+
+            .facility-count {
+                font-size: 25px;
+            }
+
+            .facility-card p {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <a href="{% url 'home' %}" class="brand">
+        <span class="brand-icon">N</span>
+        NE-LogiSmart
+    </a>
+
+    <nav class="header-nav">
+        <a href="{% url 'route_planner' %}" class="back-link">
+            Route Planner
+        </a>
+
+        <a href="{% url 'home' %}" class="back-link">
+            ← Back to Home
+        </a>
+    </nav>
+
+</header>
+
+<main class="main-container">
+
+    <!-- Page introduction -->
+
+    <section class="intro">
+
+        <span class="section-label">
+            LOGISTICS SUPPORT SERVICES
+        </span>
+
+        <h1>Fuel & Emergency Services</h1>
+
+        <p>
+            Check the availability of fuel stations, hospitals and
+            police stations around your selected journey corridor
+            across Northeast India.
+        </p>
+
+    </section>
+
+    <!-- Location selection form -->
+
+    <section class="planner-card">
+
+        <div class="card-heading">
+
+            <h2>Check Nearby Facilities</h2>
+
+            <p>
+                Select your starting point and destination to check
+                nearby support facilities.
+            </p>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="form-group">
+
+                <label for="source">
+                    Source Location
+                </label>
+
+                <select name="source" id="source" required>
+
+                    <option value="" disabled
+                        {% if not source %}selected{% endif %}>
+                        Select source location
+                    </option>
+
+                    {% for location in locations %}
+
+                        <option
+                            value="{{ location.id }}"
+                            {% if source == location.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ location.name }} — {{ location.state }}
+                            ({{ location.get_category_display }})
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="destination">
+                    Destination Location
+                </label>
+
+                <select name="destination" id="destination" required>
+
+                    <option value="" disabled
+                        {% if not destination %}selected{% endif %}>
+                        Select destination location
+                    </option>
+
+                    {% for location in locations %}
+
+                        <option
+                            value="{{ location.id }}"
+                            {% if destination == location.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ location.name }} — {{ location.state }}
+                            ({{ location.get_category_display }})
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            {% if error %}
+
+                <div class="message error">
+
+                    <strong>
+                        Unable to check facilities
+                    </strong>
+
+                    <p>{{ error }}</p>
+
+                </div>
+
+            {% endif %}
+
+            <button type="submit" class="submit-button">
+                Check Nearby Facilities →
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- Facility count results -->
+
+    {% if submitted %}
+
+    <section class="results-section">
+
+        <div class="results-heading">
+
+            <h2>Nearby Facility Summary</h2>
+
+            <p>
+                Facility records found around the generated route
+                corridors between your selected locations.
+            </p>
+
+        </div>
+
+        <div class="facility-grid">
+
+            <!-- Fuel stations -->
+
+            <article class="facility-card">
+
+                <div class="facility-icon fuel-icon">
+                    ⛽
+                </div>
+
+                <h3>Fuel Stations</h3>
+
+                <div class="facility-count">
+                    {{ fuel_station_count }}
+                </div>
+
+                <p>Available records</p>
+
+            </article>
+
+            <!-- Hospitals -->
+
+            <article class="facility-card">
+
+                <div class="facility-icon hospital-icon">
+                    🏥
+                </div>
+
+                <h3>Hospitals</h3>
+
+                <div class="facility-count">
+                    {{ hospital_count }}
+                </div>
+
+                <p>Available records</p>
+
+            </article>
+
+            <!-- Police stations -->
+
+            <article class="facility-card">
+
+                <div class="facility-icon police-icon">
+                    👮
+                </div>
+
+                <h3>Police Stations</h3>
+
+                <div class="facility-count">
+                    {{ police_station_count }}
+                </div>
+
+                <p>Available records</p>
+
+            </article>
+
+        </div>
+
+        <div class="results-note">
+
+            <strong>Data information:</strong>
+
+            These counts represent facility records available in the
+            NE-LogiSmart database within the searched route corridors.
+            They do not confirm current operating status, opening hours
+            or real-time service availability.
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+    <p class="demo-note">
+        NE-LogiSmart · Northeast India Logistics Intelligence
+    </p>
+
+</main>
+
+</body>
+</html>

@@ -1,3 +1,4 @@
+
 import json
 import logging
 from decimal import Decimal, InvalidOperation
@@ -15,6 +16,7 @@ from logistics.models import (
 
 from logistics.cost_calculator import (
     calculate_cost_for_routes,
+    calculate_route_cost,
     validate_vehicle_capacity,
     CostCalculationError,
 )
@@ -227,9 +229,7 @@ def route_planner(request):
         })
 
         try:
-            # -----------------------------------------
             # 1. Validate source and destination
-            # -----------------------------------------
 
             source_location = locations.get(
                 pk=int(source_id)
@@ -247,9 +247,7 @@ def route_planner(request):
                     "Source and destination cannot be the same."
                 )
 
-            # -----------------------------------------
             # 2. Validate vehicle selection
-            # -----------------------------------------
 
             if not vehicle_id:
                 raise CostCalculationError(
@@ -266,9 +264,7 @@ def route_planner(request):
 
             context["vehicle_profile"] = vehicle_profile
 
-            # -----------------------------------------
             # 3. Validate cargo and vehicle capacity
-            # -----------------------------------------
 
             capacity_result = validate_vehicle_capacity(
                 cargo_weight_input,
@@ -289,9 +285,7 @@ def route_planner(request):
 
             context["capacity_result"] = capacity_result
 
-            # -----------------------------------------
             # 4. Validate average vehicle speed
-            # -----------------------------------------
 
             average_speed = Decimal(
                 str(vehicle_profile.average_speed_kmph)
@@ -305,9 +299,7 @@ def route_planner(request):
                     "Vehicle average speed must be greater than zero."
                 )
 
-            # -----------------------------------------
             # 5. Generate alternative routes
-            # -----------------------------------------
 
             alternative_routes = generate_alternative_routes(
                 source_location,
@@ -320,9 +312,7 @@ def route_planner(request):
                     "the selected locations."
                 )
 
-            # -----------------------------------------
             # 6. Assess risk and estimate travel time
-            # -----------------------------------------
 
             assessed_routes = []
 
@@ -344,8 +334,6 @@ def route_planner(request):
                         "A generated route has an invalid distance."
                     )
 
-                # Planning estimate based on vehicle speed.
-                # This is not live traffic duration.
                 estimated_time = distance / average_speed
 
                 route["estimated_time_hours"] = float(
@@ -354,9 +342,7 @@ def route_planner(request):
 
                 assessed_routes.append(route)
 
-            # -----------------------------------------
             # 7. Calculate cost for every route
-            # -----------------------------------------
 
             costed_routes = calculate_cost_for_routes(
                 assessed_routes,
@@ -364,8 +350,6 @@ def route_planner(request):
                 cargo_weight,
             )
 
-            # Standardized cost field required by the
-            # route ranking engine.
             for route in costed_routes:
 
                 cost_estimate = route.get("cost_estimate")
@@ -377,9 +361,7 @@ def route_planner(request):
                 else:
                     route["estimated_cost_inr"] = None
 
-            # -----------------------------------------
             # 8. Rank alternative routes
-            # -----------------------------------------
 
             ranking_result = rank_routes(
                 costed_routes,
@@ -388,9 +370,7 @@ def route_planner(request):
 
             ranked_routes = ranking_result["routes"]
 
-            # -----------------------------------------
             # 9. Attach nearby facilities
-            # -----------------------------------------
 
             ranked_routes = attach_facilities_to_routes(
                 ranked_routes,
@@ -402,9 +382,7 @@ def route_planner(request):
                     "No valid routes were available for ranking."
                 )
 
-            # -----------------------------------------
             # 10. Select best-ranked route
-            # -----------------------------------------
 
             selected_route = ranked_routes[0]
 
@@ -412,9 +390,7 @@ def route_planner(request):
                 "route_data"
             )
 
-            # -----------------------------------------
             # 11. Evaluate endpoint accessibility
-            # -----------------------------------------
 
             source_accessibility = (
                 evaluate_road_connectivity(source_location)
@@ -424,9 +400,7 @@ def route_planner(request):
                 evaluate_road_connectivity(destination_location)
             )
 
-            # -----------------------------------------
             # 12. Save authenticated user's history
-            # -----------------------------------------
 
             history_saved = False
             history_error = ""
@@ -507,9 +481,7 @@ def route_planner(request):
                     "but your search history could not be saved."
                 )
 
-            # -----------------------------------------
             # 13. Update page context
-            # -----------------------------------------
 
             context.update({
                 "route_result": route_result,
@@ -531,10 +503,6 @@ def route_planner(request):
                 "history_saved": history_saved,
                 "history_error": history_error,
             })
-
-        # ---------------------------------------------
-        # Error handling
-        # ---------------------------------------------
 
         except CostCalculationError as error:
 
@@ -656,7 +624,6 @@ def save_route(request):
         route_data.get("name") or "Saved route"
     )[:150]
 
-    # Avoid creating duplicate bookmarks for the same route in one search.
     existing = SavedRoute.objects.filter(
         user=request.user,
         search_history=history,
@@ -732,3 +699,333 @@ def delete_saved_route(request, saved_route_id):
         saved_item.delete()
 
     return redirect("saved_routes")
+
+
+# ============================================================
+# INDEPENDENT FUEL STATIONS & EMERGENCY SERVICES PAGE
+# ============================================================
+
+@login_required(login_url="accounts:login")
+def fuel_emergency(request):
+    """
+    Count fuel stations, hospitals and police stations
+    along the road corridor between selected locations.
+
+    This page does not display route-planning results.
+    """
+
+    locations = Location.objects.all().order_by("state", "name")
+
+    context = {
+        "locations": locations,
+        "source": "",
+        "destination": "",
+        "source_location": None,
+        "destination_location": None,
+        "submitted": False,
+        "error": "",
+        "fuel_station_count": 0,
+        "hospital_count": 0,
+        "police_station_count": 0,
+    }
+
+    if request.method == "POST":
+
+        source_id = request.POST.get("source", "").strip()
+        destination_id = request.POST.get("destination", "").strip()
+
+        context.update({
+            "source": source_id,
+            "destination": destination_id,
+        })
+
+        try:
+            source_location = locations.get(pk=int(source_id))
+            destination_location = locations.get(pk=int(destination_id))
+
+            context["source_location"] = source_location
+            context["destination_location"] = destination_location
+
+            if source_location.pk == destination_location.pk:
+                raise ValueError(
+                    "Source and destination cannot be the same."
+                )
+
+            routes = generate_alternative_routes(
+                source_location,
+                destination_location,
+            )
+
+            if not routes:
+                raise ValueError(
+                    "No road route could be calculated between "
+                    "the selected locations."
+                )
+
+            routes = attach_facilities_to_routes(
+                routes,
+                corridor_km=5.0,
+            )
+
+            facility_ids = {
+                "fuel_station": set(),
+                "hospital": set(),
+                "police_station": set(),
+            }
+
+            for route in routes:
+
+                facilities = route.get("facilities") or {}
+
+                for category in facility_ids:
+
+                    for facility in facilities.get(category, []):
+
+                        facility_id = facility.get("id")
+
+                        if facility_id is not None:
+                            facility_ids[category].add(facility_id)
+
+            context.update({
+                "fuel_station_count": len(
+                    facility_ids["fuel_station"]
+                ),
+                "hospital_count": len(
+                    facility_ids["hospital"]
+                ),
+                "police_station_count": len(
+                    facility_ids["police_station"]
+                ),
+                "submitted": True,
+            })
+
+        except (
+            ValueError,
+            Location.DoesNotExist,
+            TypeError,
+        ) as error:
+
+            context["error"] = str(error) or (
+                "Please select valid source and destination locations."
+            )
+
+        except FileNotFoundError:
+
+            context["error"] = (
+                "Road network data files could not be found."
+            )
+
+        except Exception:
+
+            logger.exception(
+                "Fuel and emergency services lookup failed."
+            )
+
+            context["error"] = (
+                "An unexpected error occurred while checking "
+                "nearby facilities. Please try again."
+            )
+
+    return render(
+        request,
+        "logistics/fuel_emergency.html",
+        context,
+    )
+
+
+# ============================================================
+# INDEPENDENT TRANSPORTATION COST ESTIMATOR PAGE
+# ============================================================
+
+@login_required(login_url="accounts:login")
+def cost_estimator(request):
+    """
+    Estimate transportation cost independently.
+
+    Internally uses the shortest generated road route,
+    but displays only the final estimated cost.
+    """
+
+    locations = Location.objects.all().order_by("state", "name")
+
+    vehicle_profiles = _get_available_vehicle_profiles(
+        request.user
+    )
+
+    context = {
+        "locations": locations,
+        "vehicle_profiles": vehicle_profiles,
+        "source": "",
+        "destination": "",
+        "selected_vehicle_id": "",
+        "cargo_weight_kg": "0",
+        "submitted": False,
+        "error": "",
+        "estimated_cost": None,
+    }
+
+    if request.method == "POST":
+
+        source_id = request.POST.get("source", "").strip()
+        destination_id = request.POST.get("destination", "").strip()
+        vehicle_id = request.POST.get("vehicle_profile", "").strip()
+        cargo_weight_input = request.POST.get(
+            "cargo_weight_kg", "0"
+        ).strip()
+
+        context.update({
+            "source": source_id,
+            "destination": destination_id,
+            "selected_vehicle_id": vehicle_id,
+            "cargo_weight_kg": cargo_weight_input,
+        })
+
+        try:
+            # 1. Validate source and destination.
+
+            source_location = locations.get(pk=int(source_id))
+            destination_location = locations.get(pk=int(destination_id))
+
+            if source_location.pk == destination_location.pk:
+                raise ValueError(
+                    "Source and destination cannot be the same."
+                )
+
+            # 2. Validate vehicle ownership and availability.
+
+            if not vehicle_id:
+                raise CostCalculationError(
+                    "Please select a vehicle."
+                )
+
+            vehicle_profile = (
+                _get_available_vehicle_profiles(request.user)
+                .get(pk=int(vehicle_id))
+            )
+
+            # 3. Validate cargo weight and vehicle capacity.
+
+            cargo_weight = Decimal(cargo_weight_input)
+
+            if not cargo_weight.is_finite() or cargo_weight < 0:
+                raise CostCalculationError(
+                    "Enter a valid non-negative cargo weight."
+                )
+
+            validate_vehicle_capacity(
+                cargo_weight,
+                vehicle_profile.max_payload_kg,
+            )
+
+            # 4. Validate average vehicle speed.
+
+            average_speed = Decimal(
+                str(vehicle_profile.average_speed_kmph)
+            )
+
+            if (
+                not average_speed.is_finite()
+                or average_speed <= 0
+            ):
+                raise CostCalculationError(
+                    "The selected vehicle has an invalid average speed."
+                )
+
+            # 5. Generate road routes internally.
+
+            routes = generate_alternative_routes(
+                source_location,
+                destination_location,
+            )
+
+            if not routes:
+                raise ValueError(
+                    "No road route could be calculated between "
+                    "the selected locations."
+                )
+
+            # 6. Select the shortest generated route.
+
+            shortest_route = min(
+                routes,
+                key=lambda route: float(route["distance_km"]),
+            )
+
+            distance = Decimal(
+                str(shortest_route["distance_km"])
+            )
+
+            if not distance.is_finite() or distance <= 0:
+                raise CostCalculationError(
+                    "The calculated road distance is invalid."
+                )
+
+            # 7. Calculate estimated travel duration.
+
+            estimated_time = distance / average_speed
+
+            # 8. Calculate total transportation cost.
+
+            cost_result = calculate_route_cost(
+                distance,
+                estimated_time,
+                vehicle_profile,
+                cargo_weight,
+            )
+
+            total_cost = Decimal(
+                str(cost_result["total_cost"])
+            )
+
+            if not total_cost.is_finite() or total_cost < 0:
+                raise CostCalculationError(
+                    "The calculated transportation cost is invalid."
+                )
+
+            # Only the final cost is passed to the template.
+
+            context.update({
+                "estimated_cost": total_cost,
+                "submitted": True,
+            })
+
+        except CostCalculationError as error:
+
+            context["error"] = str(error)
+
+        except (
+            ValueError,
+            InvalidOperation,
+            TypeError,
+            Location.DoesNotExist,
+            VehicleCostProfile.DoesNotExist,
+            KeyError,
+            ZeroDivisionError,
+        ) as error:
+
+            context["error"] = str(error) or (
+                "Please enter valid location, vehicle and cargo details."
+            )
+
+        except FileNotFoundError:
+
+            context["error"] = (
+                "Road network data files could not be found."
+            )
+
+        except Exception:
+
+            logger.exception(
+                "Independent cost estimation failed."
+            )
+
+            context["error"] = (
+                "An unexpected error occurred while estimating "
+                "transportation cost. Please try again."
+            )
+
+    return render(
+        request,
+        "logistics/cost_estimator.html",
+        context,
+    )

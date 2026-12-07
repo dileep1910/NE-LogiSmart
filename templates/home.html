@@ -32,15 +32,12 @@
                 <a href="{% url 'home' %}#about">About</a>
                 <a href="{% url 'home' %}#services">Features</a>
 
-                <!-- News and Incidents -->
                 <a href="{% url 'news:news_feed' %}">
                     News &amp; Incidents
                 </a>
 
                 <a href="{% url 'home' %}#contact">Contact</a>
             </div>
-
-            <!-- Authentication Navigation -->
 
             <div class="auth-nav">
 
@@ -50,8 +47,8 @@
                         Hi, {{ user.username }}
                     </span>
 
-                    <form action="{% url 'accounts:logout' %}" method="POST"
-                        class="logout-form">
+                    <form action="{% url 'accounts:logout' %}"
+                        method="POST" class="logout-form">
                         {% csrf_token %}
 
                         <button type="submit" class="nav-button logout-button">
@@ -77,19 +74,6 @@
     </header>
 
 
-    <!-- ================= MESSAGES ================= -->
-
-    {% if messages %}
-        <div class="messages-container">
-            {% for message in messages %}
-                <div class="message {{ message.tags }}">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
-
-
     <!-- ================= HERO SECTION ================= -->
 
     <main>
@@ -97,8 +81,6 @@
         <section id="home" class="hero-section">
 
             <div class="hero-container">
-
-                <!-- Left Hero Content -->
 
                 <div class="hero-content">
 
@@ -137,7 +119,7 @@
                 </div>
 
 
-                <!-- Right Hero Illustration -->
+                <!-- RIGHT HERO ILLUSTRATION -->
 
                 <div class="hero-visual">
 
@@ -157,8 +139,6 @@
                             </span>
                         </div>
 
-
-                        <!-- Route Illustration -->
 
                         <div class="route-illustration">
 
@@ -191,8 +171,6 @@
                         </div>
 
 
-                        <!-- Route Information -->
-
                         <div class="route-details">
 
                             <div>
@@ -214,8 +192,6 @@
 
                         </div>
 
-
-                        <!-- Statistics -->
 
                         <div class="visual-footer">
 
@@ -309,8 +285,6 @@
 
                 </a>
 
-
-                <!-- NEWS AND INCIDENTS -->
 
                 <a href="{% url 'news:news_feed' %}" class="feature-card">
 
@@ -410,22 +384,234 @@
 
         <section id="contact" class="contact-section">
 
-            <span class="section-label">
-                CONNECTING COMMUNITIES
-            </span>
+            <div class="contact-container">
 
-            <h2>
-                Building a Smarter Northeast
-            </h2>
+                <div class="contact-heading">
 
-            <p>
-                Better logistics decisions begin with better
-                information, accessibility, and intelligent planning.
-            </p>
+                    <span class="section-label">
+                        CONNECT WITH US
+                    </span>
 
-            <a href="#home" class="contact-button">
-                Back to Top ↑
-            </a>
+                    <h2>Let's Build a Smarter Northeast</h2>
+
+                    <p>
+                        Have a question, suggestion, collaboration idea,
+                        or feedback? Get in touch with the NE-LogiSmart team.
+                        Your feedback helps us improve the platform.
+                    </p>
+
+                </div>
+
+
+                <div class="contact-grid">
+
+                    <!-- CONTACT INFORMATION -->
+
+                    <div class="contact-info">
+
+                        <span class="contact-small-label">
+                            CONTACT DETAILS
+                        </span>
+
+                        <h3>We'd Love to Hear From You</h3>
+
+                        <p>
+                            Reach out to us for platform-related queries,
+                            suggestions, technical feedback, or potential
+                            collaboration opportunities.
+                        </p>
+
+
+                        <div class="contact-info-item">
+
+                            <div class="contact-info-icon">✉</div>
+
+                            <div>
+                                <strong>Email Us</strong>
+
+                                <a href="mailto:golidileepkumar33@gmail.com">
+                                    golidileepkumar33@gmail.com
+                                </a>
+                            </div>
+
+                        </div>
+
+
+                        <div class="contact-info-item">
+
+                            <div class="contact-info-icon">⌘</div>
+
+                            <div>
+                                <strong>GitHub Repository</strong>
+
+                                <a href="https://github.com/dileep1910/NE-LogiSmart"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    View NE-LogiSmart
+                                </a>
+                            </div>
+
+                        </div>
+
+
+                        <div class="contact-info-item">
+
+                            <div class="contact-info-icon">◎</div>
+
+                            <div>
+                                <strong>Project Focus</strong>
+                                <span>Northeast India</span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="contact-social">
+
+                            <a href="https://github.com/dileep1910/NE-LogiSmart"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                GitHub →
+                            </a>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CONTACT FORM -->
+
+                    <div class="contact-form-wrapper">
+
+                        <!-- CONTACT FORM NOTIFICATIONS -->
+
+                        {% if messages %}
+                            <div class="messages-container">
+                                {% for message in messages %}
+                                    <div class="message {{ message.tags }}">
+                                        {{ message }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+
+                        <div class="contact-form-heading">
+
+                            <span class="section-label">
+                                SEND A MESSAGE
+                            </span>
+
+                            <h3>How Can We Help?</h3>
+
+                            <p>
+                                Fill in the details below to contact our team.
+                            </p>
+
+                        </div>
+
+
+                        <form action="{% url 'home' %}?public=1#contact"
+                              method="POST"
+                              class="contact-form">
+
+                            {% csrf_token %}
+
+                            <input type="hidden" name="contact_form" value="1">
+
+                            <div class="form-row">
+
+                                <div class="form-group">
+
+                                    <label for="contact-name">
+                                        Full Name
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="contact-name"
+                                        name="name"
+                                        placeholder="Your full name"
+                                        maxlength="100"
+                                        required
+                                    >
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="contact-email">
+                                        Email Address
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        id="contact-email"
+                                        name="email"
+                                        placeholder="you@example.com"
+                                        maxlength="254"
+                                        required
+                                    >
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="contact-subject">
+                                    Subject
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="contact-subject"
+                                    name="subject"
+                                    placeholder="What would you like to discuss?"
+                                    maxlength="200"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="contact-message">
+                                    Your Message
+                                </label>
+
+                                <textarea
+                                    id="contact-message"
+                                    name="message"
+                                    rows="5"
+                                    maxlength="5000"
+                                    placeholder="Write your message here..."
+                                    required
+                                ></textarea>
+
+                            </div>
+
+
+                            <button type="submit" class="contact-submit-button">
+                                Send Message
+                                <span>→</span>
+                            </button>
+
+
+                            <p class="contact-form-note">
+                                We appreciate your interest in NE-LogiSmart.
+                            </p>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
 
         </section>
 

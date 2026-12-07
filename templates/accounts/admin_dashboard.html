@@ -53,11 +53,11 @@
         .dashboard-section {
             max-width: 1150px;
             margin: auto;
-            padding: 65px 25px;
+            padding: 55px 25px;
         }
 
         .section-heading {
-            margin-bottom: 35px;
+            margin-bottom: 30px;
         }
 
         .section-heading h2 {
@@ -90,7 +90,7 @@
         }
 
         .dashboard-card:hover {
-            transform: translateY(-6px);
+            transform: translateY(-5px);
             box-shadow: 0 15px 35px rgba(16, 42, 67, 0.08);
             border-color: #b7e8d5;
         }
@@ -150,14 +150,169 @@
             margin-bottom: 5px;
         }
 
+        /* Analytics */
+
+        .analytics-section {
+            background: #f7fafc;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .analytics-container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 55px 25px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 40px;
+        }
+
+        .metric-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 23px;
+            min-width: 0;
+        }
+
+        .metric-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .metric-card strong {
+            display: block;
+            color: var(--navy);
+            font-size: 29px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .metric-card small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-bottom: 35px;
+        }
+
+        .chart-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px;
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            color: var(--navy);
+            font-size: 16px;
+            margin: 0 0 8px;
+        }
+
+        .chart-card p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 22px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        .popular-routes {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px;
+            overflow-x: auto;
+        }
+
+        .popular-routes h3 {
+            color: var(--navy);
+            font-size: 17px;
+            margin-bottom: 20px;
+        }
+
+        .routes-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 450px;
+        }
+
+        .routes-table th,
+        .routes-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .routes-table th {
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .routes-table td {
+            color: var(--navy);
+        }
+
+        .routes-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .empty-state {
+            color: var(--muted);
+            font-size: 13px;
+            padding: 20px 0;
+        }
+
+        .analytics-period {
+            display: inline-block;
+            color: var(--teal-dark);
+            background: #e7f8f2;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+
+        .analytics-subheading {
+            color: var(--navy);
+            font-size: 21px;
+            margin: 40px 0 20px;
+        }
+
         @media (max-width: 900px) {
             .dashboard-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
+
+            .analytics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
 
-        @media (max-width: 600px) {
-            .dashboard-grid {
+        @media (max-width: 650px) {
+            .dashboard-grid,
+            .chart-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -165,12 +320,33 @@
                 padding: 50px 20px;
             }
 
-            .dashboard-section {
+            .dashboard-section,
+            .analytics-container {
                 padding: 45px 20px;
             }
 
             .section-heading h2 {
                 font-size: 24px;
+            }
+
+            .analytics-grid {
+                gap: 12px;
+            }
+
+            .metric-card {
+                padding: 17px;
+            }
+
+            .metric-card strong {
+                font-size: 23px;
+            }
+
+            .chart-card {
+                padding: 18px;
+            }
+
+            .chart-wrapper {
+                height: 240px;
             }
         }
     </style>
@@ -223,6 +399,8 @@
 
 <main>
 
+    <!-- HERO -->
+
     <section class="dashboard-hero">
         <div class="dashboard-container">
 
@@ -243,6 +421,8 @@
         </div>
     </section>
 
+    <!-- ADMIN TOOLS -->
+
     <section class="dashboard-section">
 
         <div class="section-heading">
@@ -259,10 +439,12 @@
                 <div class="card-icon">♙</div>
                 <h3>User Management</h3>
                 <p>
-                    View registered users, inspect account details
-                    and manage platform users.
+                    {{ analytics.total_users }} registered users.
+                    Monitor platform account activity.
                 </p>
-                <span class="feature-status coming-soon">Coming Soon</span>
+                <span class="feature-status coming-soon">
+                    Management Coming Soon
+                </span>
             </article>
 
             <a href="{% url 'news:create_news' %}"
@@ -270,8 +452,9 @@
                 <div class="card-icon">▤</div>
                 <h3>News Management</h3>
                 <p>
-                    Publish official news, edit announcements
-                    and manage published news updates.
+                    {{ analytics.published_news }} published updates,
+                    {{ analytics.draft_news }} drafts and
+                    {{ analytics.archived_news }} archived posts.
                 </p>
                 <span class="feature-status">Available</span>
             </a>
@@ -281,38 +464,38 @@
                 <div class="card-icon">⚑</div>
                 <h3>Incident Verification</h3>
                 <p>
-                    Review user-submitted incident reports,
-                    verify information, reject or delete reports.
+                    {{ analytics.pending_incidents }} reports are
+                    awaiting administrator review.
                 </p>
                 <span class="feature-status">Available</span>
             </a>
 
-            <article class="dashboard-card">
+            <a href="#route-analytics" class="dashboard-card">
                 <div class="card-icon">↗</div>
                 <h3>Route Analytics</h3>
                 <p>
-                    Monitor route searches, journey patterns
-                    and logistics activity.
+                    {{ analytics.total_route_searches }} route searches
+                    and {{ analytics.total_saved_routes }} saved routes.
                 </p>
-                <span class="feature-status coming-soon">Coming Soon</span>
-            </article>
+                <span class="feature-status">View Analytics</span>
+            </a>
 
-            <article class="dashboard-card">
+            <a href="#platform-analytics" class="dashboard-card">
                 <div class="card-icon">▥</div>
                 <h3>Platform Analytics</h3>
                 <p>
-                    Review user statistics, route activity
-                    and platform performance.
+                    Review registrations, activity,
+                    news distribution and incident statistics.
                 </p>
-                <span class="feature-status coming-soon">Coming Soon</span>
-            </article>
+                <span class="feature-status">View Analytics</span>
+            </a>
 
             <article class="dashboard-card">
                 <div class="card-icon">⚙</div>
                 <h3>Platform Management</h3>
                 <p>
-                    Oversee platform information and
-                    administrative operations.
+                    Platform configuration and additional
+                    administrative controls.
                 </p>
                 <span class="feature-status coming-soon">Coming Soon</span>
             </article>
@@ -321,9 +504,233 @@
 
         <div class="admin-notice">
             <strong>Administrator access</strong>
-            News publishing and incident verification are available.
-            Additional analytics and management tools are planned
-            for the next development stage.
+            News publishing, incident verification and platform analytics
+            are available from this dashboard.
+        </div>
+
+    </section>
+
+    <!-- PLATFORM OVERVIEW -->
+
+    <section class="analytics-section" id="platform-analytics">
+
+        <div class="analytics-container">
+
+            <div class="section-heading">
+                <span class="dashboard-label">LIVE DATABASE METRICS</span>
+                <h2>Platform Overview</h2>
+                <p>
+                    Current statistics calculated from NE-LogiSmart records.
+                </p>
+            </div>
+
+            <div class="analytics-grid">
+
+                <div class="metric-card">
+                    <span>Registered Users</span>
+                    <strong>{{ analytics.total_users }}</strong>
+                    <small>{{ analytics.active_users }} logged in during the last 30 days</small>
+                </div>
+
+                <div class="metric-card">
+                    <span>Route Searches</span>
+                    <strong>{{ analytics.total_route_searches }}</strong>
+                    <small>Total recorded route searches</small>
+                </div>
+
+                <div class="metric-card">
+                    <span>Saved Routes</span>
+                    <strong>{{ analytics.total_saved_routes }}</strong>
+                    <small>Routes saved by users</small>
+                </div>
+
+                <div class="metric-card">
+                    <span>Route Records</span>
+                    <strong>{{ analytics.total_route_records }}</strong>
+                    <small>Route records in the database</small>
+                </div>
+
+                <div class="metric-card">
+                    <span>Published News</span>
+                    <strong>{{ analytics.published_news }}</strong>
+                    <small>{{ analytics.total_news }} total news posts</small>
+                </div>
+
+                <div class="metric-card">
+                    <span>Pending Incidents</span>
+                    <strong>{{ analytics.pending_incidents }}</strong>
+                    <small>{{ analytics.total_incident_reports }} total submitted reports</small>
+                </div>
+
+                <div class="metric-card">
+                    <span>Estimated Route Costs</span>
+                    <strong>₹{{ analytics.total_estimated_cost|floatformat:2 }}</strong>
+                    <small>Combined estimated costs of recorded searches</small>
+                </div>
+
+                <div class="metric-card">
+                    <span>Average Cargo Weight</span>
+                    <strong>{{ analytics.average_cargo_weight|floatformat:2 }} kg</strong>
+                    <small>Across recorded route searches</small>
+                </div>
+
+            </div>
+
+            <!-- REGISTRATION CHART -->
+
+            <h3 class="analytics-subheading">User Activity</h3>
+
+            <div class="chart-grid">
+
+                <div class="chart-card">
+                    <h3>Daily User Registrations</h3>
+                    <p>New accounts created over the last 14 days.</p>
+                    <div class="chart-wrapper">
+                        <canvas id="registrationChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Daily Route Searches</h3>
+                    <p>Recorded route searches over the last 14 days.</p>
+                    <div class="chart-wrapper">
+                        <canvas id="searchChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ROUTE ANALYTICS -->
+
+            <div id="route-analytics">
+
+                <div class="section-heading">
+                    <span class="dashboard-label">LOGISTICS INTELLIGENCE</span>
+                    <h2>Route Analytics</h2>
+                    <p>
+                        Understand route-search behaviour and
+                        transportation preferences.
+                    </p>
+                    <span class="analytics-period">
+                        {{ analytics_period_start|date:"d M Y" }}
+                        – {{ analytics_period_end|date:"d M Y" }}
+                    </span>
+                </div>
+
+                <div class="chart-grid">
+
+                    <div class="chart-card">
+                        <h3>Route Preference Distribution</h3>
+                        <p>
+                            Safest, cheapest, fastest and other
+                            selected route preferences.
+                        </p>
+                        <div class="chart-wrapper">
+                            <canvas id="preferenceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Vehicle Popularity</h3>
+                        <p>Most frequently selected vehicle profiles.</p>
+                        <div class="chart-wrapper">
+                            <canvas id="vehicleChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="popular-routes">
+                    <h3>Top Five Frequently Searched Routes</h3>
+
+                    {% if popular_routes %}
+                    <table class="routes-table">
+                        <thead>
+                            <tr>
+                                <th>Origin</th>
+                                <th>Destination</th>
+                                <th>Searches</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for route in popular_routes %}
+                            <tr>
+                                <td>{{ route.source }}</td>
+                                <td>{{ route.destination }}</td>
+                                <td><strong>{{ route.searches }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="empty-state">
+                        No route-search records are available yet.
+                    </p>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- NEWS AND INCIDENT ANALYTICS -->
+
+            <div style="margin-top: 55px;">
+
+                <div class="section-heading">
+                    <span class="dashboard-label">SAFETY AND INFORMATION</span>
+                    <h2>News &amp; Incident Analytics</h2>
+                    <p>
+                        Monitor published information and
+                        user-submitted incident reports.
+                    </p>
+                </div>
+
+                <div class="chart-grid">
+
+                    <div class="chart-card">
+                        <h3>News Category Distribution</h3>
+                        <p>News posts grouped by category.</p>
+                        <div class="chart-wrapper">
+                            <canvas id="newsCategoryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Published News Severity</h3>
+                        <p>Severity distribution of published news.</p>
+                        <div class="chart-wrapper">
+                            <canvas id="newsSeverityChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Incident Review Status</h3>
+                        <p>Pending, verified and rejected reports.</p>
+                        <div class="chart-wrapper">
+                            <canvas id="incidentStatusChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Incident Category Distribution</h3>
+                        <p>User-submitted incidents grouped by category.</p>
+                        <div class="chart-wrapper">
+                            <canvas id="incidentCategoryChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="admin-notice">
+                <strong>Analytics interpretation</strong>
+                Route searches represent planning activity, not confirmed
+                completed journeys. Estimated costs are planning estimates,
+                not actual expenditure. Active users are accounts with a
+                recorded login within the last 30 days.
+            </div>
+
         </div>
 
     </section>
@@ -342,6 +749,234 @@
         </p>
     </div>
 </footer>
+
+
+<!-- DJANGO JSON DATA -->
+
+{{ daily_registrations|json_script:"registration-data" }}
+{{ daily_searches|json_script:"search-data" }}
+{{ preference_chart|json_script:"preference-data" }}
+{{ vehicle_chart|json_script:"vehicle-data" }}
+{{ news_category_chart|json_script:"news-category-data" }}
+{{ news_severity_chart|json_script:"news-severity-data" }}
+{{ incident_status_chart|json_script:"incident-status-data" }}
+{{ incident_category_chart|json_script:"incident-category-data" }}
+
+
+<!-- CHART.JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js could not be loaded.");
+        return;
+    }
+
+    function readChartData(elementId) {
+        const element = document.getElementById(elementId);
+
+        if (!element) {
+            return { labels: [], values: [] };
+        }
+
+        try {
+            return JSON.parse(element.textContent);
+        } catch (error) {
+            console.error("Invalid chart data:", elementId, error);
+            return { labels: [], values: [] };
+        }
+    }
+
+    const chartColors = [
+        "#0d9488",
+        "#2563eb",
+        "#f59e0b",
+        "#ef4444",
+        "#8b5cf6",
+        "#14b8a6",
+        "#64748b",
+        "#ec4899",
+        "#84cc16",
+        "#f97316"
+    ];
+
+    Chart.defaults.font.family = "Arial, sans-serif";
+    Chart.defaults.color = "#64748b";
+
+    function createLineChart(canvasId, data, label) {
+        const canvas = document.getElementById(canvasId);
+
+        if (!canvas) return;
+
+        new Chart(canvas, {
+            type: "line",
+
+            data: {
+                labels: data.labels,
+
+                datasets: [{
+                    label: label,
+                    data: data.values,
+                    borderColor: "#0d9488",
+                    backgroundColor: "rgba(13, 148, 136, 0.12)",
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointHoverRadius: 6
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function createBarChart(canvasId, data, label) {
+        const canvas = document.getElementById(canvasId);
+
+        if (!canvas) return;
+
+        new Chart(canvas, {
+            type: "bar",
+
+            data: {
+                labels: data.labels,
+
+                datasets: [{
+                    label: label,
+                    data: data.values,
+                    backgroundColor: chartColors,
+                    borderRadius: 6,
+                    maxBarThickness: 45
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function createDoughnutChart(canvasId, data, label) {
+        const canvas = document.getElementById(canvasId);
+
+        if (!canvas) return;
+
+        new Chart(canvas, {
+            type: "doughnut",
+
+            data: {
+                labels: data.labels,
+
+                datasets: [{
+                    label: label,
+                    data: data.values,
+                    backgroundColor: chartColors,
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+
+    createLineChart(
+        "registrationChart",
+        readChartData("registration-data"),
+        "Registrations"
+    );
+
+    createLineChart(
+        "searchChart",
+        readChartData("search-data"),
+        "Route Searches"
+    );
+
+    createDoughnutChart(
+        "preferenceChart",
+        readChartData("preference-data"),
+        "Route Preferences"
+    );
+
+    createBarChart(
+        "vehicleChart",
+        readChartData("vehicle-data"),
+        "Vehicle Searches"
+    );
+
+    createDoughnutChart(
+        "newsCategoryChart",
+        readChartData("news-category-data"),
+        "News Categories"
+    );
+
+    createDoughnutChart(
+        "newsSeverityChart",
+        readChartData("news-severity-data"),
+        "News Severity"
+    );
+
+    createDoughnutChart(
+        "incidentStatusChart",
+        readChartData("incident-status-data"),
+        "Incident Status"
+    );
+
+    createBarChart(
+        "incidentCategoryChart",
+        readChartData("incident-category-data"),
+        "Incident Categories"
+    );
+
+});
+</script>
 
 </body>
 </html>

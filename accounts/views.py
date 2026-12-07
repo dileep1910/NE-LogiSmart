@@ -1,18 +1,30 @@
 
 import hashlib
 import secrets
+from datetime import timedelta
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import (
+    authenticate,
+    get_user_model,
+    login,
+    logout,
+)
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.db import transaction
+from django.db.models import Avg, Count, Sum
+from django.db.models.functions import TruncDate
 from django.shortcuts import render, redirect
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .forms import RegisterForm
 from .models import UserProfile
+
+from logistics.models import Route, RouteSearchHistory, SavedRoute
+from news.models import NewsPost, IncidentReport
 
 
 ADMIN_CODE_MAX_ATTEMPTS = 5
@@ -24,10 +36,7 @@ ADMIN_CODE_WINDOW_SECONDS = 15 * 60
 # ==========================================
 
 def get_user_role(user):
-    """
-    Return the application role of a user.
-    Missing profiles are treated as normal users.
-    """
+    """Return the application role of a user."""
     try:
         return user.profile.role
     except UserProfile.DoesNotExist:
@@ -35,9 +44,7 @@ def get_user_role(user):
 
 
 def get_dashboard_url(user):
-    """
-    Return the appropriate dashboard URL.
-    """
+    """Return the appropriate dashboard URL."""
     if get_user_role(user) == UserProfile.ROLE_ADMIN:
         return "accounts:admin_dashboard"
 
@@ -60,6 +67,281 @@ def get_admin_attempt_key(request):
     ).hexdigest()
 
     return f"admin_registration_attempts_{hashed_ip}"
+
+
+# ==========================================
+# ANALYTICS HELPERS
+# ==========================================
+
+def get_daily_counts(queryset, date_field, start_date, end_date):
+    """
+    Return daily record counts for a date range.
+    Missing dates are included with a zero count.
+    """
+    results = (
+        queryset
+        .filter(**{
+            f"{date_field}__date__range": (start_date, end_date)
+        })
+        .annotate(day=TruncDate(date_field))
+        .values("day")
+        .annotate(total=Count("id"))
+        .order_by("day")
+    )
+
+    count_map = {
+        item["day"]: item["total"]
+        for item in results
+    }
+
+    labels = []
+    values = []
+
+    current_date = start_date
+
+    while current_date <= end_date:
+        labels.append(current_date.strftime("%d %b"))
+        values.append(count_map.get(current_date, 0))
+        current_date += timedelta(days=1)
+
+    return {
+        "labels": labels,
+        "values": values,
+    }
+
+
+def get_grouped_chart_data(queryset, field):
+    """Return labels and counts for a grouped chart."""
+    results = (
+        queryset
+        .values(field)
+        .annotate(total=Count("id"))
+        .order_by("-total")
+    )
+
+    return {
+        "labels": [
+            str(item[field] or "Unknown")
+            for item in results
+        ],
+        "values": [
+            item["total"]
+            for item in results
+        ],
+    }
+
+
+# ==========================================
+# ADMIN ANALYTICS
+# ==========================================
+
+def get_admin_analytics():
+    """Build database-backed analytics for the admin dashboard."""
+
+    User = get_user_model()
+
+    today = timezone.localdate()
+    now = timezone.now()
+
+    start_date = today - timedelta(days=13)
+    active_since = now - timedelta(days=30)
+
+    # --------------------------------------
+    # PLATFORM OVERVIEW
+    # --------------------------------------
+
+    total_users = User.objects.count()
+
+    active_users = User.objects.filter(
+        last_login__gte=active_since
+    ).count()
+
+    total_route_searches = RouteSearchHistory.objects.count()
+    total_saved_routes = SavedRoute.objects.count()
+    total_route_records = Route.objects.count()
+
+    total_news = NewsPost.objects.count()
+
+    published_news = NewsPost.objects.filter(
+        status="published"
+    ).count()
+
+    draft_news = NewsPost.objects.filter(
+        status="draft"
+    ).count()
+
+    archived_news = NewsPost.objects.filter(
+        status="archived"
+    ).count()
+
+    total_incident_reports = IncidentReport.objects.count()
+
+    pending_incidents = IncidentReport.objects.filter(
+        status="pending"
+    ).count()
+
+    verified_incidents = IncidentReport.objects.filter(
+        status="verified"
+    ).count()
+
+    rejected_incidents = IncidentReport.objects.filter(
+        status="rejected"
+    ).count()
+
+    # --------------------------------------
+    # ROUTE SEARCH ANALYTICS
+    # --------------------------------------
+
+    daily_searches = get_daily_counts(
+        RouteSearchHistory.objects.all(),
+        "searched_at",
+        start_date,
+        today,
+    )
+
+    preference_chart = get_grouped_chart_data(
+        RouteSearchHistory.objects.all(),
+        "selected_preference",
+    )
+
+    popular_routes = (
+        RouteSearchHistory.objects
+        .values(
+            "source__name",
+            "destination__name",
+        )
+        .annotate(total=Count("id"))
+        .order_by("-total")[:5]
+    )
+
+    popular_routes_data = [
+        {
+            "source": item["source__name"] or "Unknown",
+            "destination": item["destination__name"] or "Unknown",
+            "searches": item["total"],
+        }
+        for item in popular_routes
+    ]
+
+    total_estimated_cost = (
+        RouteSearchHistory.objects.aggregate(
+            total=Sum("estimated_total_cost")
+        )["total"] or 0
+    )
+
+    average_cargo_weight = (
+        RouteSearchHistory.objects.aggregate(
+            average=Avg("cargo_weight_kg")
+        )["average"] or 0
+    )
+
+    vehicle_popularity = (
+        RouteSearchHistory.objects
+        .exclude(vehicle_name_snapshot="")
+        .values("vehicle_name_snapshot")
+        .annotate(total=Count("id"))
+        .order_by("-total")[:5]
+    )
+
+    vehicle_chart = {
+        "labels": [
+            item["vehicle_name_snapshot"]
+            for item in vehicle_popularity
+        ],
+        "values": [
+            item["total"]
+            for item in vehicle_popularity
+        ],
+    }
+
+    # --------------------------------------
+    # USER REGISTRATION ANALYTICS
+    # --------------------------------------
+
+    daily_registrations = get_daily_counts(
+        User.objects.all(),
+        "date_joined",
+        start_date,
+        today,
+    )
+
+    # --------------------------------------
+    # NEWS ANALYTICS
+    # --------------------------------------
+
+    news_category_chart = get_grouped_chart_data(
+        NewsPost.objects.all(),
+        "category",
+    )
+
+    news_severity_chart = get_grouped_chart_data(
+        NewsPost.objects.filter(status="published"),
+        "severity",
+    )
+
+    # --------------------------------------
+    # INCIDENT ANALYTICS
+    # --------------------------------------
+
+    incident_status_chart = get_grouped_chart_data(
+        IncidentReport.objects.all(),
+        "status",
+    )
+
+    incident_category_chart = get_grouped_chart_data(
+        IncidentReport.objects.all(),
+        "category",
+    )
+
+    # --------------------------------------
+    # DASHBOARD CONTEXT
+    # --------------------------------------
+
+    return {
+        "analytics": {
+            "total_users": total_users,
+            "active_users": active_users,
+
+            "total_route_searches": total_route_searches,
+            "total_saved_routes": total_saved_routes,
+            "total_route_records": total_route_records,
+
+            "total_news": total_news,
+            "published_news": published_news,
+            "draft_news": draft_news,
+            "archived_news": archived_news,
+
+            "total_incident_reports": total_incident_reports,
+            "pending_incidents": pending_incidents,
+            "verified_incidents": verified_incidents,
+            "rejected_incidents": rejected_incidents,
+
+            "total_estimated_cost": round(
+                float(total_estimated_cost), 2
+            ),
+
+            "average_cargo_weight": round(
+                float(average_cargo_weight), 2
+            ),
+        },
+
+        "daily_searches": daily_searches,
+        "daily_registrations": daily_registrations,
+
+        "preference_chart": preference_chart,
+        "vehicle_chart": vehicle_chart,
+
+        "popular_routes": popular_routes_data,
+
+        "news_category_chart": news_category_chart,
+        "news_severity_chart": news_severity_chart,
+
+        "incident_status_chart": incident_status_chart,
+        "incident_category_chart": incident_category_chart,
+
+        "analytics_period_start": start_date,
+        "analytics_period_end": today,
+    }
 
 
 # ==========================================
@@ -222,9 +504,12 @@ def admin_dashboard(request):
         )
         return redirect(get_dashboard_url(request.user))
 
+    context = get_admin_analytics()
+
     return render(
         request,
         "accounts/admin_dashboard.html",
+        context,
     )
 
 
