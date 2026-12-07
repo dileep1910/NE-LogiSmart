@@ -22,7 +22,14 @@ urlpatterns = [
     # News and Incidents
     path("news/", include("news.urls")),
 
+    # Locations
     path("locations/", include("locations.urls")),
+
+    # Admin Contact Inbox
+    path(
+        "contact-messages/",
+        include("contact_messages.urls"),
+    ),
 ]
 
 

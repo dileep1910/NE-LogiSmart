@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <!DOCTYPE html>
@@ -69,54 +70,6 @@
             margin: 8px 0;
             color: #334155;
             font-size: 14px;
-        }
-
-        .preference-group {
-            margin-bottom: 22px;
-        }
-
-        .preference-group label {
-            display: block;
-            font-weight: 600;
-            color: #142b4a;
-            margin-bottom: 9px;
-        }
-
-        .preference-group select {
-            width: 100%;
-            padding: 13px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            background: #ffffff;
-            color: #334155;
-            font-size: 14px;
-        }
-
-        .preference-help {
-            color: #64748b;
-            font-size: 12px;
-            margin-top: 8px;
-            line-height: 1.5;
-        }
-
-        .ranking-status {
-            padding: 13px 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .ranking-available {
-            background: #ecfdf5;
-            border-left: 4px solid #059669;
-            color: #065f46;
-        }
-
-        .ranking-unavailable {
-            background: #fff7ed;
-            border-left: 4px solid #ea580c;
-            color: #9a3412;
         }
 
         /* Route comparison */
@@ -684,8 +637,9 @@
         <h1>Route Planner</h1>
 
         <p>
-            Select your source, destination and preferred route
-            strategy to calculate your journey across Northeast India.
+            Select your source, destination, vehicle and cargo details
+            to calculate and compare alternative road routes across
+            Northeast India.
         </p>
     </section>
 
@@ -693,7 +647,7 @@
 
         <div class="card-heading">
             <h2>Plan Your Journey</h2>
-            <p>Search locations and select your route preference.</p>
+            <p>Search locations and enter your vehicle and cargo details.</p>
         </div>
 
         <form method="POST">
@@ -788,27 +742,6 @@
                 </div>
             </section>
 
-            <div class="preference-group">
-                <label for="preference">Choose Route Preference</label>
-
-                <select name="preference" id="preference" required>
-                    {% for value, label in route_preferences.items %}
-                        <option
-                            value="{{ value }}"
-                            {% if selected_preference == value %}selected{% endif %}
-                        >
-                            {{ label }}
-                        </option>
-                    {% endfor %}
-                </select>
-
-                <p class="preference-help">
-                    Shortest prioritizes distance. Other preferences require
-                    their corresponding travel-time, cost or risk data.
-                    Balanced uses metrics available for every candidate route.
-                </p>
-            </div>
-
             {% if error %}
                 <div class="message error">
                     <strong>Unable to calculate route</strong>
@@ -817,7 +750,7 @@
             {% endif %}
 
             <button type="submit" class="submit-button">
-                Calculate Road Route →
+                Calculate Road Routes →
             </button>
         </form>
 
@@ -830,23 +763,11 @@
         <h3>Route Calculation Successful!</h3>
 
         <p class="route-results-intro">
-            Compare the available routes below. Select a route card
-            to highlight its path on the map.
+            Compare the available road routes using distance,
+            estimated travel time, operating cost and road-risk
+            information. Select a route card to highlight its
+            path on the map.
         </p>
-
-        {% if ranking_available %}
-            <div class="ranking-status ranking-available">
-                <strong>Ranking applied:</strong>
-                {{ ranking_message }}
-            </div>
-        {% else %}
-            <div class="ranking-status ranking-unavailable">
-                <strong>Preference limitation:</strong>
-                {{ ranking_message }}
-                The available routes are displayed without claiming
-                this preference has been satisfied.
-            </div>
-        {% endif %}
 
         {% if history_saved %}
             <div class="history-status history-success">
@@ -874,11 +795,6 @@
             </p>
 
             <p>
-                <strong>Selected preference:</strong>
-                {{ selected_preference|title }}
-            </p>
-
-            <p>
                 <strong>Available routes:</strong>
                 {{ route_count }}
             </p>
@@ -887,8 +803,9 @@
         <h3 class="comparison-heading">Compare Available Routes</h3>
 
         <p class="comparison-intro">
-            The recommended route is shown first when ranking is available.
-            Choose any route to view it on the map.
+            Routes are automatically arranged using the internal
+            shortest-distance ranking. Choose any route to view
+            its details and path on the map.
         </p>
 
         <div class="route-cards">
@@ -898,8 +815,7 @@
                 <button
                     type="button"
                     class="route-card
-                        {% if forloop.first %}active{% endif %}
-                        {% if forloop.first and ranking_available %}recommended{% endif %}"
+                        {% if forloop.first %}active recommended{% endif %}"
                     data-route-index="{{ forloop.counter0 }}"
                     aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
                 >
@@ -915,8 +831,8 @@
                             {{ route.name }}
                         </h4>
 
-                        {% if forloop.first and ranking_available %}
-                            <span class="route-badge">RECOMMENDED</span>
+                        {% if forloop.first %}
+                            <span class="route-badge">SHORTEST ROUTE</span>
                         {% endif %}
 
                     </div>
@@ -953,8 +869,6 @@
                             </span>
                         {% endif %}
                     </div>
-
-                    <!-- Route Risk Assessment -->
 
                     <div class="route-risk">
 
@@ -1055,7 +969,8 @@
             {% endfor %}
 
         </div>
-                {% if history_saved and history_id %}
+
+        {% if history_saved and history_id %}
         <form
             method="POST"
             action="{% url 'save_route' %}"
@@ -1090,7 +1005,7 @@
                     name="route_name"
                     id="route_name"
                     maxlength="150"
-                    placeholder="e.g. Guwahati to Shillong - safest"
+                    placeholder="e.g. Guwahati to Shillong"
                     style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;"
                 >
 
@@ -1102,8 +1017,6 @@
 
         </form>
         {% endif %}
-
-        <!-- Route data for JavaScript -->
 
         {{ alternative_routes|json_script:"all-route-data" }}
 
@@ -1251,8 +1164,6 @@
 
         </section>
 
-        <!-- Facility filters -->
-
         <h3 class="map-heading">Route Map Comparison</h3>
 
         <div class="facility-controls">
@@ -1268,31 +1179,19 @@
             <div class="facility-filters">
 
                 <label class="facility-filter fuel">
-                    <input
-                        type="checkbox"
-                        id="filter-fuel"
-                        checked
-                    >
+                    <input type="checkbox" id="filter-fuel" checked>
                     <span>⛽ Fuel Stations</span>
                     <span class="facility-count" id="fuel-count">0</span>
                 </label>
 
                 <label class="facility-filter hospital">
-                    <input
-                        type="checkbox"
-                        id="filter-hospital"
-                        checked
-                    >
+                    <input type="checkbox" id="filter-hospital" checked>
                     <span>🏥 Hospitals</span>
                     <span class="facility-count" id="hospital-count">0</span>
                 </label>
 
                 <label class="facility-filter police">
-                    <input
-                        type="checkbox"
-                        id="filter-police"
-                        checked
-                    >
+                    <input type="checkbox" id="filter-police" checked>
                     <span>👮 Police Stations</span>
                     <span class="facility-count" id="police-count">0</span>
                 </label>
@@ -1442,6 +1341,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/choices.js@11.1.0/public/assets/scripts/choices.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -1470,15 +1370,11 @@ document.addEventListener("DOMContentLoaded", function () {
         new Choices(destinationDropdown, dropdownSettings);
     }
 
-    // Stop if this page has no route map.
-
     const mapElement = document.getElementById("route-map");
 
     if (!mapElement) {
         return;
     }
-
-    // Check Leaflet library.
 
     if (typeof L === "undefined") {
         console.error("Leaflet failed to load.");
@@ -1488,8 +1384,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         return;
     }
-
-    // Read route data.
 
     const routeDataElement = document.getElementById("all-route-data");
 
@@ -1521,8 +1415,6 @@ document.addEventListener("DOMContentLoaded", function () {
     ];
 
     const routes = [];
-
-    // Prepare routes and facility data.
 
     routeData.forEach(function (route, index) {
 
@@ -1576,8 +1468,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
             coordinates: allCoordinates,
 
-            // Facilities attached by the Django view.
-
             facilities:
                 route.facilities ||
                 (route.route_data && route.route_data.facilities) ||
@@ -1594,8 +1484,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     console.log("Routes loaded:", routes.length);
 
-    // Initialize Leaflet map.
-
     const map = L.map("route-map");
 
     L.tileLayer(
@@ -1611,8 +1499,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const routeLayers = {};
 
     const allMapLayers = [];
-
-    // Facility configuration.
 
     const facilityConfig = {
 
@@ -1642,13 +1528,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     };
 
-    // Separate layer for facility markers.
-
     const facilityLayer = L.layerGroup().addTo(map);
 
     let selectedRoute = null;
-
-    // Safely construct facility popup content.
 
     function createFacilityPopup(facility, config) {
 
@@ -1702,8 +1584,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         addText("Data source", facility.source || "OpenStreetMap");
 
-        // Add website link only for valid HTTP/HTTPS URLs.
-
         if (facility.website) {
 
             try {
@@ -1754,8 +1634,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    // Create category-specific facility icons.
-
     function createFacilityIcon(config) {
 
         return L.divIcon({
@@ -1779,8 +1657,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    // Check whether a category is enabled.
-
     function isCategoryEnabled(category) {
 
         const config = facilityConfig[category];
@@ -1794,8 +1670,6 @@ document.addEventListener("DOMContentLoaded", function () {
         return checkbox ? checkbox.checked : true;
 
     }
-
-    // Update facilities for the currently selected route.
 
     function updateFacilityMarkers(route) {
 
@@ -1813,15 +1687,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 ? route.facilities[category]
                 : [];
 
-            // Update category count.
-
             const countElement = document.getElementById(config.countId);
 
             if (countElement) {
                 countElement.textContent = facilities.length;
             }
-
-            // Skip disabled categories.
 
             if (!isCategoryEnabled(category)) {
                 return;
@@ -1876,8 +1746,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    // Add category filter event listeners.
-
     Object.keys(facilityConfig).forEach(function (category) {
 
         const checkbox = document.getElementById(
@@ -1897,7 +1765,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
     });
-        // Simplify coordinates for better map performance.
+
+    // Simplify coordinates for better map performance.
 
     function simplifyCoordinates(coordinates) {
 
@@ -2037,8 +1906,6 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        // Highlight selected route and fade other routes.
-
         routes.forEach(function (item) {
 
             const layer = routeLayers[item.index];
@@ -2067,16 +1934,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
-        // Keep source and destination markers visible.
-
         sourceMarker.setZIndexOffset(1000);
 
         destinationMarker.setZIndexOffset(1000);
 
         const selectedColor =
             routeColors[routes.indexOf(route) % routeColors.length];
-
-        // Update selected route card.
 
         document.querySelectorAll(".route-card").forEach(
             function (card) {
@@ -2095,15 +1958,11 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         );
 
-        // Keep the bookmark form aligned with the selected route.
-
         const saveRouteIndex = document.getElementById("save-route-index");
 
         if (saveRouteIndex) {
             saveRouteIndex.value = String(routes.indexOf(route));
         }
-
-        // Update selected route label.
 
         const selectedLabel = document.getElementById(
             "selected-route-label"
@@ -2116,19 +1975,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         selectedLabel.style.color = "#ffffff";
 
-        // Update distance summary.
-
         document.getElementById(
             "selected-distance"
         ).textContent = route.distance.toFixed(2) + " km";
 
-        // Update node count.
-
         document.getElementById(
             "selected-node-count"
         ).textContent = route.nodeCount;
-
-        // Update estimated time and cost for the selected alternative.
 
         const timeText = Number.isFinite(Number(route.estimatedTimeHours))
             ? Number(route.estimatedTimeHours).toFixed(2) + " hrs"
@@ -2139,11 +1992,13 @@ document.addEventListener("DOMContentLoaded", function () {
         const cost = route.costEstimate;
 
         function formatRupees(value) {
+
             const amount = Number(value);
 
             return Number.isFinite(amount)
                 ? "₹" + amount.toFixed(2)
                 : "N/A";
+
         }
 
         if (cost) {
@@ -2198,11 +2053,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        // Update facility markers whenever the selected route changes.
-
         updateFacilityMarkers(route);
-
-        // Zoom to the selected route.
 
         const selectedLayer = routeLayers[selectedIndex];
 

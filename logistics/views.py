@@ -23,7 +23,7 @@ from logistics.cost_calculator import (
 
 from logistics.facility_matching import attach_facilities_to_routes
 from logistics.alternative_routes import generate_alternative_routes
-from logistics.route_ranking import rank_routes, PREFERENCES
+from logistics.route_ranking import rank_routes
 
 from locations.models import Location
 
@@ -32,6 +32,9 @@ from accessibility.risk_engine import assess_route_risk
 
 
 logger = logging.getLogger(__name__)
+
+# Internal ranking strategy. Users do not select this on the page.
+DEFAULT_ROUTE_RANKING = "shortest"
 
 
 def _attach_route_risk(route):
@@ -153,7 +156,8 @@ def route_planner(request):
         request.user
     )
 
-    selected_preference = "shortest"
+    # Ranking is automatic; no preference is requested from users.
+    selected_preference = DEFAULT_ROUTE_RANKING
 
     context = {
         "locations": locations,
@@ -180,9 +184,6 @@ def route_planner(request):
         "source_accessibility": None,
         "destination_accessibility": None,
 
-        "selected_preference": selected_preference,
-        "route_preferences": PREFERENCES,
-
         "ranking_available": False,
         "ranking_message": "",
 
@@ -205,10 +206,6 @@ def route_planner(request):
             "destination", ""
         ).strip()
 
-        selected_preference = request.POST.get(
-            "preference", "shortest"
-        ).strip().lower()
-
         vehicle_id = request.POST.get(
             "vehicle_profile", ""
         ).strip()
@@ -217,19 +214,15 @@ def route_planner(request):
             "cargo_weight_kg", "0"
         ).strip()
 
-        if selected_preference not in PREFERENCES:
-            selected_preference = "shortest"
-
         context.update({
             "source": source_id,
             "destination": destination_id,
-            "selected_preference": selected_preference,
             "selected_vehicle_id": vehicle_id,
             "cargo_weight_kg": cargo_weight_input,
         })
 
         try:
-            # 1. Validate source and destination
+            # 1. Validate source and destination.
 
             source_location = locations.get(
                 pk=int(source_id)
@@ -247,7 +240,7 @@ def route_planner(request):
                     "Source and destination cannot be the same."
                 )
 
-            # 2. Validate vehicle selection
+            # 2. Validate vehicle selection.
 
             if not vehicle_id:
                 raise CostCalculationError(
@@ -264,7 +257,7 @@ def route_planner(request):
 
             context["vehicle_profile"] = vehicle_profile
 
-            # 3. Validate cargo and vehicle capacity
+            # 3. Validate cargo and vehicle capacity.
 
             capacity_result = validate_vehicle_capacity(
                 cargo_weight_input,
@@ -285,7 +278,7 @@ def route_planner(request):
 
             context["capacity_result"] = capacity_result
 
-            # 4. Validate average vehicle speed
+            # 4. Validate average vehicle speed.
 
             average_speed = Decimal(
                 str(vehicle_profile.average_speed_kmph)
@@ -299,7 +292,7 @@ def route_planner(request):
                     "Vehicle average speed must be greater than zero."
                 )
 
-            # 5. Generate alternative routes
+            # 5. Generate alternative routes.
 
             alternative_routes = generate_alternative_routes(
                 source_location,
@@ -312,7 +305,7 @@ def route_planner(request):
                     "the selected locations."
                 )
 
-            # 6. Assess risk and estimate travel time
+            # 6. Assess risk and estimate travel time.
 
             assessed_routes = []
 
@@ -342,7 +335,7 @@ def route_planner(request):
 
                 assessed_routes.append(route)
 
-            # 7. Calculate cost for every route
+            # 7. Calculate cost for every route.
 
             costed_routes = calculate_cost_for_routes(
                 assessed_routes,
@@ -361,7 +354,7 @@ def route_planner(request):
                 else:
                     route["estimated_cost_inr"] = None
 
-            # 8. Rank alternative routes
+            # 8. Automatically rank alternative routes.
 
             ranking_result = rank_routes(
                 costed_routes,
@@ -370,7 +363,7 @@ def route_planner(request):
 
             ranked_routes = ranking_result["routes"]
 
-            # 9. Attach nearby facilities
+            # 9. Attach nearby facilities.
 
             ranked_routes = attach_facilities_to_routes(
                 ranked_routes,
@@ -382,7 +375,7 @@ def route_planner(request):
                     "No valid routes were available for ranking."
                 )
 
-            # 10. Select best-ranked route
+            # 10. Select the first ranked route.
 
             selected_route = ranked_routes[0]
 
@@ -390,7 +383,7 @@ def route_planner(request):
                 "route_data"
             )
 
-            # 11. Evaluate endpoint accessibility
+            # 11. Evaluate endpoint accessibility.
 
             source_accessibility = (
                 evaluate_road_connectivity(source_location)
@@ -400,7 +393,7 @@ def route_planner(request):
                 evaluate_road_connectivity(destination_location)
             )
 
-            # 12. Save authenticated user's history
+            # 12. Save authenticated user's history.
 
             history_saved = False
             history_error = ""
@@ -481,7 +474,7 @@ def route_planner(request):
                     "but your search history could not be saved."
                 )
 
-            # 13. Update page context
+            # 13. Update page context.
 
             context.update({
                 "route_result": route_result,
@@ -981,8 +974,6 @@ def cost_estimator(request):
                 raise CostCalculationError(
                     "The calculated transportation cost is invalid."
                 )
-
-            # Only the final cost is passed to the template.
 
             context.update({
                 "estimated_cost": total_cost,

@@ -96,13 +96,12 @@ def submit_incident_report(request):
         description = request.POST.get("description", "").strip()
         category = request.POST.get("category", "other")
         state = request.POST.get("state", "").strip()
-        district = request.POST.get("district", "").strip()
         location = request.POST.get("location", "").strip()
         image = request.FILES.get("image")
 
         valid_categories = dict(IncidentReport.CATEGORY_CHOICES)
 
-        if not all([heading, description, state, district]):
+        if not all([heading, description, state, location]):
             messages.error(
                 request,
                 "Please fill in all required fields."
@@ -127,7 +126,7 @@ def submit_incident_report(request):
                 description=description,
                 category=category,
                 state=state,
-                district=district,
+                district="",
                 location=location,
                 image=image,
                 status="pending",
@@ -182,7 +181,6 @@ def create_news(request):
         category = request.POST.get("category", "other")
         severity = request.POST.get("severity", "low")
         state = request.POST.get("state", "").strip()
-        district = request.POST.get("district", "").strip()
         location = request.POST.get("location", "").strip()
         source = request.POST.get("source", "").strip()
         status = request.POST.get("status", "draft")
@@ -224,7 +222,7 @@ def create_news(request):
                 category=category,
                 severity=severity,
                 state=state,
-                district=district,
+                district="",
                 location=location,
                 source=source,
                 image=image,
@@ -267,7 +265,6 @@ def edit_news(request, pk):
         category = request.POST.get("category", "other")
         severity = request.POST.get("severity", "low")
         state = request.POST.get("state", "").strip()
-        district = request.POST.get("district", "").strip()
         location = request.POST.get("location", "").strip()
         source = request.POST.get("source", "").strip()
         status = request.POST.get("status", "draft")
@@ -303,7 +300,7 @@ def edit_news(request, pk):
             post.category = category
             post.severity = severity
             post.state = state
-            post.district = district
+            post.district = ""
             post.location = location
             post.source = source
 
@@ -449,7 +446,6 @@ def delete_incident_report(request, pk):
 
     report_heading = report.heading
 
-    # Delete the incident from the database.
     report.delete()
 
     messages.success(

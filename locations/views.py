@@ -1,7 +1,6 @@
 
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
-
 from .models import Location
 
 
@@ -19,9 +18,7 @@ NORTHEAST_STATES = [
 
 @require_GET
 def get_states(request):
-    return JsonResponse({
-        "states": NORTHEAST_STATES
-    })
+    return JsonResponse({"states": NORTHEAST_STATES})
 
 
 @require_GET
@@ -40,27 +37,28 @@ def get_districts(request):
         .order_by("district")
     )
 
-    return JsonResponse({
-        "districts": list(districts)
-    })
+    return JsonResponse({"districts": list(districts)})
 
 
 @require_GET
 def get_locations(request):
     state = request.GET.get("state", "").strip()
+    district = request.GET.get("district", "").strip()
 
     if state not in NORTHEAST_STATES:
         return JsonResponse({"locations": []})
 
+    queryset = Location.objects.filter(state__iexact=state)
+
+    if district:
+        queryset = queryset.filter(district__iexact=district)
+
     locations = (
-        Location.objects
-        .filter(state__iexact=state)
+        queryset
         .exclude(name="")
         .values_list("name", flat=True)
         .distinct()
         .order_by("name")
     )
 
-    return JsonResponse({
-        "locations": list(locations)
-    })
+    return JsonResponse({"locations": list(locations)})

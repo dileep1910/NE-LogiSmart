@@ -1,229 +1,401 @@
 
-{% extends "base.html" %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transportation Cost Estimator | NE-LogiSmart</title>
 
-{% block content %}
+    <link rel="stylesheet" href="{% static 'css/route_planner.css' %}">
 
-<style>
-    .cost-page {
-        max-width: 900px;
-        margin: 40px auto;
-        padding: 20px;
-        color: var(--text-primary, #f1f5f9);
-    }
-
-    .cost-header {
-        margin-bottom: 30px;
-    }
-
-    .cost-header h1 {
-        font-size: 30px;
-        margin-bottom: 10px;
-    }
-
-    .cost-header p {
-        color: var(--text-secondary, #94a3b8);
-    }
-
-    .cost-form,
-    .cost-result {
-        background: var(--card-bg, #172033);
-        border: 1px solid var(--border-color, #334155);
-        border-radius: 14px;
-        padding: 25px;
-        margin-bottom: 25px;
-    }
-
-    .cost-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px;
-    }
-
-    .cost-field label {
-        display: block;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
-
-    .cost-field select,
-    .cost-field input {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 12px;
-        border-radius: 8px;
-        border: 1px solid #475569;
-        background: #0f172a;
-        color: white;
-    }
-
-    .cost-button {
-        margin-top: 24px;
-        padding: 13px 25px;
-        background: #2563eb;
-        color: white;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-        font-weight: 600;
-    }
-
-    .cost-button:hover {
-        background: #1d4ed8;
-    }
-
-    .cost-result {
-        text-align: center;
-        border-color: #2563eb;
-    }
-
-    .cost-result h2 {
-        font-size: 20px;
-        margin-bottom: 15px;
-    }
-
-    .cost-amount {
-        font-size: 42px;
-        font-weight: 800;
-        color: #38bdf8;
-    }
-
-    .cost-description {
-        margin-top: 12px;
-        color: var(--text-secondary, #94a3b8);
-        font-size: 13px;
-    }
-
-    .cost-error {
-        padding: 14px;
-        margin-bottom: 20px;
-        border-radius: 8px;
-        background: #7f1d1d;
-        color: #fecaca;
-    }
-
-    @media (max-width: 650px) {
-        .cost-grid {
-            grid-template-columns: 1fr;
+    <style>
+        * {
+            box-sizing: border-box;
         }
 
-        .cost-header h1 {
-            font-size: 24px;
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #334155;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .header {
+            min-height: 70px;
+            padding: 14px 5%;
+            background: #142b4a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .brand-icon {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: #0f766e;
+            color: white;
+            font-weight: 800;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .back-link {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: #5eead4;
+        }
+
+        .main-container {
+            width: min(900px, 92%);
+            margin: 42px auto;
+        }
+
+        .intro {
+            margin-bottom: 27px;
+        }
+
+        .section-label {
+            display: inline-block;
+            color: #0f766e;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+        }
+
+        .intro h1 {
+            margin: 0 0 12px;
+            color: #142b4a;
+            font-size: clamp(27px, 4vw, 36px);
+        }
+
+        .intro p {
+            max-width: 680px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .cost-form,
+        .cost-result {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+        }
+
+        .card-heading {
+            margin-bottom: 24px;
+            padding-bottom: 17px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-heading h2 {
+            margin: 0 0 7px;
+            color: #142b4a;
+            font-size: 20px;
+        }
+
+        .card-heading p {
+            margin: 0;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .cost-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .cost-field label {
+            display: block;
+            margin-bottom: 9px;
+            color: #142b4a;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .cost-field select,
+        .cost-field input {
+            display: block;
+            width: 100%;
+            height: 48px;
+            box-sizing: border-box;
+            padding: 0 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .cost-field select:focus,
+        .cost-field input:focus {
+            border-color: #0f766e;
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.10);
+        }
+
+        .cost-button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px 18px;
+            background: #0f766e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .cost-button:hover {
+            background: #115e59;
+            transform: translateY(-1px);
+        }
+
+        .cost-result {
+            text-align: center;
+            border-color: #0f766e;
+            background: #ffffff;
+        }
+
+        .cost-result h2 {
+            color: #142b4a;
+            font-size: 20px;
+            margin-bottom: 15px;
         }
 
         .cost-amount {
-            font-size: 34px;
+            font-size: 42px;
+            font-weight: 800;
+            color: #0f766e;
         }
-    }
-</style>
 
-<div class="cost-page">
+        .cost-description {
+            margin-top: 12px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.7;
+        }
 
-    <div class="cost-header">
+        .cost-error {
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: #fef2f2;
+            border-left: 4px solid #dc2626;
+            color: #991b1b;
+            font-size: 13px;
+        }
+
+        .demo-note {
+            margin: 28px 0;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        @media (max-width: 650px) {
+            .header {
+                padding: 14px 4%;
+            }
+
+            .header-nav {
+                gap: 12px;
+            }
+
+            .main-container {
+                margin: 28px auto;
+            }
+
+            .cost-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cost-form,
+            .cost-result {
+                padding: 19px;
+            }
+
+            .intro h1 {
+                font-size: 25px;
+            }
+
+            .cost-amount {
+                font-size: 34px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <a href="{% url 'home' %}" class="brand">
+        <span class="brand-icon">N</span>
+        NE-LogiSmart
+    </a>
+
+    <nav class="header-nav">
+        <a href="{% url 'route_planner' %}" class="back-link">
+            Route Planner
+        </a>
+
+        <a href="{% url 'home' %}" class="back-link">
+            ← Back to Home
+        </a>
+    </nav>
+
+</header>
+
+<main class="main-container">
+
+    <section class="intro">
+        <span class="section-label">LOGISTICS COST MANAGEMENT</span>
+
         <h1>Transportation Cost Estimator</h1>
+
         <p>
             Estimate transportation expenses using road distance,
-            vehicle specifications and cargo weight.
+            vehicle specifications and cargo weight across Northeast India.
         </p>
-    </div>
+    </section>
 
-    {% if error %}
-        <div class="cost-error">
-            {{ error }}
-        </div>
-    {% endif %}
+    <section class="cost-form">
 
-    <form method="POST" class="cost-form">
-        {% csrf_token %}
+        <div class="card-heading">
+            <h2>Calculate Transportation Cost</h2>
 
-        <div class="cost-grid">
-
-            <div class="cost-field">
-                <label for="source">Source Location</label>
-
-                <select name="source" id="source" required>
-                    <option value="">Select source</option>
-
-                    {% for location in locations %}
-                        <option
-                            value="{{ location.pk }}"
-                            {% if source == location.pk|stringformat:"s" %}
-                                selected
-                            {% endif %}
-                        >
-                            {{ location.name }}, {{ location.state }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="cost-field">
-                <label for="destination">Destination Location</label>
-
-                <select name="destination" id="destination" required>
-                    <option value="">Select destination</option>
-
-                    {% for location in locations %}
-                        <option
-                            value="{{ location.pk }}"
-                            {% if destination == location.pk|stringformat:"s" %}
-                                selected
-                            {% endif %}
-                        >
-                            {{ location.name }}, {{ location.state }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="cost-field">
-                <label for="vehicle_profile">Vehicle Type</label>
-
-                <select
-                    name="vehicle_profile"
-                    id="vehicle_profile"
-                    required
-                >
-                    <option value="">Select vehicle</option>
-
-                    {% for vehicle in vehicle_profiles %}
-                        <option
-                            value="{{ vehicle.pk }}"
-                            {% if selected_vehicle_id == vehicle.pk|stringformat:"s" %}
-                                selected
-                            {% endif %}
-                        >
-                            {{ vehicle.vehicle_name }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="cost-field">
-                <label for="cargo_weight_kg">
-                    Cargo Weight (kg)
-                </label>
-
-                <input
-                    type="number"
-                    name="cargo_weight_kg"
-                    id="cargo_weight_kg"
-                    min="0"
-                    step="0.01"
-                    value="{{ cargo_weight_kg }}"
-                    required
-                >
-            </div>
-
+            <p>
+                Select your journey locations and vehicle, then enter
+                the cargo weight to estimate transportation expenses.
+            </p>
         </div>
 
-        <button type="submit" class="cost-button">
-            Calculate Cost
-        </button>
-    </form>
+        {% if error %}
+            <div class="cost-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="cost-grid">
+
+                <div class="cost-field">
+                    <label for="source">Source Location</label>
+
+                    <select name="source" id="source" required>
+                        <option value="">Select source</option>
+
+                        {% for location in locations %}
+                            <option
+                                value="{{ location.pk }}"
+                                {% if source == location.pk|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ location.name }}, {{ location.state }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="cost-field">
+                    <label for="destination">Destination Location</label>
+
+                    <select name="destination" id="destination" required>
+                        <option value="">Select destination</option>
+
+                        {% for location in locations %}
+                            <option
+                                value="{{ location.pk }}"
+                                {% if destination == location.pk|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ location.name }}, {{ location.state }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="cost-field">
+                    <label for="vehicle_profile">Vehicle Type</label>
+
+                    <select name="vehicle_profile" id="vehicle_profile" required>
+                        <option value="">Select vehicle</option>
+
+                        {% for vehicle in vehicle_profiles %}
+                            <option
+                                value="{{ vehicle.pk }}"
+                                {% if selected_vehicle_id == vehicle.pk|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ vehicle.vehicle_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="cost-field">
+                    <label for="cargo_weight_kg">Cargo Weight (kg)</label>
+
+                    <input
+                        type="number"
+                        name="cargo_weight_kg"
+                        id="cargo_weight_kg"
+                        min="0"
+                        step="0.01"
+                        value="{{ cargo_weight_kg }}"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit" class="cost-button">
+                Calculate Transportation Cost →
+            </button>
+
+        </form>
+
+    </section>
 
     {% if submitted and estimated_cost is not None %}
 
-        <div class="cost-result">
+        <section class="cost-result">
+
             <h2>Estimated Transportation Cost</h2>
 
             <div class="cost-amount">
@@ -231,15 +403,21 @@
             </div>
 
             <p class="cost-description">
-                This is an estimated amount based on configured
-                vehicle operating costs and the generated road distance.
+                This is an estimated amount based on configured vehicle
+                operating costs and the generated road distance.
                 Actual expenses may vary with fuel prices, traffic,
                 tolls and road conditions.
             </p>
-        </div>
+
+        </section>
 
     {% endif %}
 
-</div>
+    <p class="demo-note">
+        NE-LogiSmart · Northeast India Logistics Intelligence
+    </p>
 
-{% endblock %}
+</main>
+
+</body>
+</html>

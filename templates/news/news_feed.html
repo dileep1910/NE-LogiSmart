@@ -4,7 +4,6 @@
 {% block title %}News & Incidents | NE-LogiSmart{% endblock %}
 
 {% block content %}
-
 <section class="news-container">
 
     <div class="news-heading">
@@ -17,11 +16,9 @@
     </div>
 
     <div class="news-actions">
-
         {% if user.is_authenticated %}
             {% if user.profile.role == "USER" %}
-                <a href="{% url 'news:submit_report' %}"
-                   class="news-btn">
+                <a href="{% url 'news:submit_report' %}" class="news-btn">
                     + Report an Incident
                 </a>
 
@@ -32,8 +29,7 @@
             {% endif %}
 
             {% if user.profile.role == "ADMIN" %}
-                <a href="{% url 'news:create_news' %}"
-                   class="news-btn">
+                <a href="{% url 'news:create_news' %}" class="news-btn">
                     + Publish News
                 </a>
 
@@ -48,20 +44,15 @@
                 </a>
             {% endif %}
         {% else %}
-            <a href="{% url 'accounts:login' %}"
-               class="news-btn">
+            <a href="{% url 'accounts:login' %}" class="news-btn">
                 Login to Report an Incident
             </a>
         {% endif %}
-
     </div>
 
     {% if news_posts %}
-
         <div class="news-grid">
-
             {% for post in news_posts %}
-
                 <article class="news-card">
 
                     {% if post.image %}
@@ -78,7 +69,6 @@
                     <div class="news-card-body">
 
                         <div class="news-card-meta">
-
                             <span class="news-tag">
                                 {{ post.get_category_display }}
                             </span>
@@ -86,7 +76,6 @@
                             <span class="severity severity-{{ post.severity }}">
                                 {{ post.get_severity_display }}
                             </span>
-
                         </div>
 
                         <h2>{{ post.heading }}</h2>
@@ -101,7 +90,7 @@
                                 {% if post.location %}
                                     {{ post.location }},
                                 {% endif %}
-                                {{ post.district }}, {{ post.state }}
+                                {{ post.state }}
                             </span>
                         </div>
 
@@ -124,15 +113,10 @@
                         </div>
 
                     </div>
-
                 </article>
-
             {% endfor %}
-
         </div>
-
     {% else %}
-
         <div class="news-empty">
             <h3>No News Updates Yet</h3>
             <p>
@@ -140,9 +124,7 @@
                 Please check again later.
             </p>
         </div>
-
     {% endif %}
 
 </section>
-
 {% endblock %}

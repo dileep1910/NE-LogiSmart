@@ -4,7 +4,6 @@
 {% block title %}Publish News | NE-LogiSmart{% endblock %}
 
 {% block content %}
-
 <section class="news-container">
 
     <div class="news-heading">
@@ -17,36 +16,28 @@
     </div>
 
     <div class="news-form-card">
-
         <form method="POST" enctype="multipart/form-data" id="newsForm">
-
             {% csrf_token %}
 
             <div class="news-form-group">
                 <label for="heading">News Heading *</label>
-                <input
-                    type="text"
-                    id="heading"
-                    name="heading"
-                    maxlength="250"
-                    placeholder="Enter news heading"
-                    required>
+                <input type="text" id="heading" name="heading"
+                       maxlength="250"
+                       placeholder="Enter news heading"
+                       required>
             </div>
 
             <div class="news-form-group">
                 <label for="description">Description *</label>
-                <textarea
-                    id="description"
-                    name="description"
-                    placeholder="Enter complete news or incident details..."
-                    required></textarea>
+                <textarea id="description" name="description"
+                          placeholder="Enter complete news or incident details..."
+                          required></textarea>
             </div>
 
             <div class="news-form-grid">
 
                 <div class="news-form-group">
                     <label for="category">Category *</label>
-
                     <select id="category" name="category" required>
                         <option value="">Select Category</option>
                         <option value="accident">Accident</option>
@@ -64,7 +55,6 @@
 
                 <div class="news-form-group">
                     <label for="severity">Severity *</label>
-
                     <select id="severity" name="severity" required>
                         <option value="">Select Severity</option>
                         <option value="low">Low</option>
@@ -74,10 +64,8 @@
                     </select>
                 </div>
 
-                <!-- STATE DROPDOWN -->
                 <div class="news-form-group">
                     <label for="state">State *</label>
-
                     <select id="state" name="state" required>
                         <option value="">Select State</option>
                         <option value="Arunachal Pradesh">Arunachal Pradesh</option>
@@ -91,20 +79,16 @@
                     </select>
                 </div>
 
-                <!-- PLACE DROPDOWN -->
                 <div class="news-form-group">
                     <label for="location_select">Place / Location *</label>
-
                     <select id="location_select" required disabled>
                         <option value="">Select State First</option>
                     </select>
 
-                    <input
-                        type="text"
-                        id="location_manual"
-                        placeholder="Enter road, village or landmark"
-                        style="display:none;"
-                        disabled>
+                    <input type="text" id="location_manual"
+                           placeholder="Enter road, village or landmark"
+                           style="display:none;"
+                           disabled>
 
                     <small class="news-form-help" id="location_help">
                         Select a state to load available places.
@@ -113,16 +97,12 @@
 
                 <div class="news-form-group">
                     <label for="source">Information Source</label>
-                    <input
-                        type="text"
-                        id="source"
-                        name="source"
-                        placeholder="Example: District Administration">
+                    <input type="text" id="source" name="source"
+                           placeholder="Example: District Administration">
                 </div>
 
                 <div class="news-form-group">
                     <label for="status">Publication Status *</label>
-
                     <select id="status" name="status" required>
                         <option value="draft">Save as Draft</option>
                         <option value="published">Publish Immediately</option>
@@ -133,11 +113,7 @@
 
             <div class="news-form-group">
                 <label for="image">News Image (Optional)</label>
-                <input
-                    type="file"
-                    id="image"
-                    name="image"
-                    accept="image/*">
+                <input type="file" id="image" name="image" accept="image/*">
 
                 <small class="news-form-help">
                     Upload a relevant incident photograph or announcement image.
@@ -152,35 +128,23 @@
                class="news-btn news-btn-outline">
                 Cancel
             </a>
-
         </form>
-
     </div>
-
 </section>
-
 {% endblock %}
 
-
 {% block extra_js %}
-
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-
     const form = document.getElementById("newsForm");
     const stateSelect = document.getElementById("state");
-
     const locationSelect = document.getElementById("location_select");
     const locationManual = document.getElementById("location_manual");
     const locationHelp = document.getElementById("location_help");
 
     function resetLocation() {
-
         locationSelect.innerHTML = "";
-        locationSelect.add(
-            new Option("Select State First", "")
-        );
-
+        locationSelect.add(new Option("Select State First", ""));
         locationSelect.disabled = true;
         locationSelect.required = true;
         locationSelect.removeAttribute("name");
@@ -194,7 +158,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function showManualInput(message) {
-
         locationSelect.style.display = "none";
         locationSelect.disabled = true;
         locationSelect.required = false;
@@ -209,19 +172,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function loadLocations(state) {
-
         resetLocation();
 
         locationSelect.innerHTML = "";
-        locationSelect.add(
-            new Option("Loading places...", "")
-        );
-
-        locationHelp.textContent =
-            "Loading places in " + state + "...";
+        locationSelect.add(new Option("Loading places...", ""));
+        locationHelp.textContent = "Loading places in " + state + "...";
 
         try {
-
             const response = await fetch(
                 `/locations/locations/?state=${encodeURIComponent(state)}`
             );
@@ -233,25 +190,17 @@ document.addEventListener("DOMContentLoaded", function () {
             const data = await response.json();
 
             if (!data.locations || data.locations.length === 0) {
-
                 showManualInput(
                     "No places available. Enter the location manually."
                 );
-
                 return;
             }
 
             locationSelect.innerHTML = "";
-            locationSelect.add(
-                new Option("Select Place", "")
-            );
+            locationSelect.add(new Option("Select Place", ""));
 
             data.locations.forEach(function (place) {
-
-                locationSelect.add(
-                    new Option(place, place)
-                );
-
+                locationSelect.add(new Option(place, place));
             });
 
             locationSelect.add(
@@ -263,23 +212,17 @@ document.addEventListener("DOMContentLoaded", function () {
             locationSelect.name = "location";
 
             locationHelp.textContent =
-                data.locations.length +
-                " places available in " + state + ".";
+                data.locations.length + " places available in " + state + ".";
 
         } catch (error) {
-
             showManualInput(
                 "Could not load places. Enter the location manually."
             );
-
         }
     }
 
-    // Load places whenever the state changes.
     stateSelect.addEventListener("change", function () {
-
         const selectedState = this.value;
-
         resetLocation();
 
         locationHelp.textContent = selectedState
@@ -289,39 +232,26 @@ document.addEventListener("DOMContentLoaded", function () {
         if (selectedState) {
             loadLocations(selectedState);
         }
-
     });
 
-    // Handle manual location option.
     locationSelect.addEventListener("change", function () {
-
         if (this.value === "__other__") {
-
             showManualInput(
                 "Enter the road, village or landmark manually."
             );
-
         }
-
     });
 
-    // Validate location before submission.
     form.addEventListener("submit", function (event) {
-
         const locationValue = locationSelect.disabled
             ? locationManual.value.trim()
             : locationSelect.value;
 
         if (!locationValue || locationValue === "__other__") {
-
             event.preventDefault();
             alert("Please select or enter a place.");
-
         }
-
     });
-
 });
 </script>
-
 {% endblock %}

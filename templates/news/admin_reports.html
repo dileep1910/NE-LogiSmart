@@ -4,7 +4,6 @@
 {% block title %}Review Incident Reports | NE-LogiSmart{% endblock %}
 
 {% block content %}
-
 <section class="news-container">
 
     <div class="news-heading">
@@ -28,15 +27,11 @@
     </div>
 
     {% if reports %}
-
         <div class="report-list">
-
             {% for report in reports %}
-
                 <article class="report-card">
 
                     <div class="report-card-meta">
-
                         <span class="news-tag">
                             {{ report.get_category_display }}
                         </span>
@@ -44,7 +39,6 @@
                         <span class="report-status status-{{ report.status }}">
                             {{ report.get_status_display }}
                         </span>
-
                     </div>
 
                     <h3>{{ report.heading }}</h3>
@@ -57,8 +51,7 @@
                         </span>
 
                         <span>
-                            📍 {{ report.location }},
-                            {{ report.district }}, {{ report.state }}
+                            📍 {{ report.location }}, {{ report.state }}
                         </span>
 
                         <span>
@@ -77,7 +70,6 @@
                     {% endif %}
 
                     {% if report.status == "pending" %}
-
                         <form
                             method="POST"
                             action="{% url 'news:review_report' report.pk %}"
@@ -98,7 +90,6 @@
                             </div>
 
                             <div class="news-actions">
-
                                 <button
                                     type="submit"
                                     name="decision"
@@ -114,13 +105,9 @@
                                     class="news-btn news-btn-danger">
                                     Reject Report
                                 </button>
-
                             </div>
-
                         </form>
-
                     {% else %}
-
                         <div class="news-location">
                             <strong>Review Information</strong>
 
@@ -142,10 +129,8 @@
                                 <p>{{ report.review_notes }}</p>
                             {% endif %}
                         </div>
-
                     {% endif %}
 
-                    <!-- DELETE INCIDENT -->
                     <form
                         method="POST"
                         action="{% url 'news:delete_report' report.pk %}"
@@ -159,26 +144,19 @@
                             class="news-btn news-btn-danger">
                             Delete Incident
                         </button>
-
                     </form>
 
                 </article>
-
             {% endfor %}
-
         </div>
-
     {% else %}
-
         <div class="news-empty">
             <h3>No Incident Reports Found</h3>
             <p>
                 There are currently no user-submitted incident reports.
             </p>
         </div>
-
     {% endif %}
 
 </section>
-
 {% endblock %}

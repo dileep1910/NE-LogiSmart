@@ -4,7 +4,6 @@
 {% block title %}Edit News | NE-LogiSmart{% endblock %}
 
 {% block content %}
-
 <section class="news-container">
 
     <div class="news-heading">
@@ -14,28 +13,21 @@
     </div>
 
     <div class="news-form-card">
-
         <form method="POST" enctype="multipart/form-data">
-
             {% csrf_token %}
 
             <div class="news-form-group">
                 <label for="heading">News Heading *</label>
-                <input
-                    type="text"
-                    id="heading"
-                    name="heading"
-                    maxlength="250"
-                    value="{{ post.heading }}"
-                    required>
+                <input type="text" id="heading" name="heading"
+                       maxlength="250"
+                       value="{{ post.heading }}"
+                       required>
             </div>
 
             <div class="news-form-group">
                 <label for="description">Description *</label>
-                <textarea
-                    id="description"
-                    name="description"
-                    required>{{ post.description }}</textarea>
+                <textarea id="description" name="description"
+                          required>{{ post.description }}</textarea>
             </div>
 
             <div class="news-form-grid">
@@ -83,6 +75,7 @@
 
                 <div class="news-form-group">
                     <label for="location_select">Place / Location *</label>
+
                     <select id="location_select" disabled>
                         <option value="">Select a state first</option>
                     </select>
@@ -92,20 +85,17 @@
                         id="location_manual"
                         value="{{ post.location }}"
                         placeholder="Enter place manually if it is not listed"
-                        style="display: none; margin-top: 10px;">
+                        style="display:none; margin-top:10px;">
 
-                    <small id="location_message">
+                    <small class="news-form-help" id="location_message">
                         Select a state to load available places.
                     </small>
                 </div>
 
                 <div class="news-form-group">
                     <label for="source">Information Source</label>
-                    <input
-                        type="text"
-                        id="source"
-                        name="source"
-                        value="{{ post.source }}">
+                    <input type="text" id="source" name="source"
+                           value="{{ post.source }}">
                 </div>
 
                 <div class="news-form-group">
@@ -125,17 +115,13 @@
                     <img
                         src="{{ post.image.url }}"
                         alt="{{ post.heading }}"
-                        style="width: 100%; max-width: 350px; border-radius: 10px;">
+                        style="width:100%; max-width:350px; border-radius:10px;">
                 </div>
             {% endif %}
 
             <div class="news-form-group">
                 <label for="image">Replace Image (Optional)</label>
-                <input
-                    type="file"
-                    id="image"
-                    name="image"
-                    accept="image/*">
+                <input type="file" id="image" name="image" accept="image/*">
             </div>
 
             <button type="submit" class="news-btn">
@@ -148,9 +134,7 @@
             </a>
 
         </form>
-
     </div>
-
 </section>
 
 <script>
@@ -165,9 +149,11 @@ document.addEventListener("DOMContentLoaded", function () {
     function showManualInput(message) {
         locationSelect.disabled = true;
         locationSelect.removeAttribute("name");
+        locationSelect.required = false;
 
         locationManual.style.display = "block";
         locationManual.name = "location";
+        locationManual.disabled = false;
         locationManual.required = true;
 
         locationMessage.textContent = message;
@@ -177,23 +163,31 @@ document.addEventListener("DOMContentLoaded", function () {
         locationManual.style.display = "none";
         locationManual.removeAttribute("name");
         locationManual.required = false;
+        locationManual.disabled = true;
 
         locationSelect.name = "location";
         locationSelect.disabled = false;
+        locationSelect.required = true;
     }
 
     async function loadLocations(state, preserveLocation = "") {
-        locationSelect.innerHTML = '<option value="">Loading places...</option>';
+        locationSelect.innerHTML =
+            '<option value="">Loading places...</option>';
+
         locationSelect.disabled = true;
         locationSelect.removeAttribute("name");
 
         locationManual.style.display = "none";
         locationManual.removeAttribute("name");
         locationManual.required = false;
+        locationManual.disabled = true;
 
         if (!state) {
-            locationSelect.innerHTML = '<option value="">Select a state first</option>';
-            locationMessage.textContent = "Select a state to load available places.";
+            locationSelect.innerHTML =
+                '<option value="">Select a state first</option>';
+
+            locationMessage.textContent =
+                "Select a state to load available places.";
             return;
         }
 
@@ -209,37 +203,61 @@ document.addEventListener("DOMContentLoaded", function () {
             const data = await response.json();
             const locations = data.locations || [];
 
-            locationSelect.innerHTML = '<option value="">Select Place</option>';
+            locationSelect.innerHTML =
+                '<option value="">Select Place</option>';
 
-            if (locations.length > 0) {
-                locations.forEach(function (place) {
-                    const option = document.createElement("option");
-                    option.value = place;
-                    option.textContent = place;
-                    locationSelect.appendChild(option);
-                });
+            locations.forEach(function (place) {
+                const option = document.createElement("option");
+                option.value = place;
+                option.textContent = place;
+                locationSelect.appendChild(option);
+            });
 
-                const matchingPlace = locations.find(
-                    place => place.toLowerCase() === preserveLocation.toLowerCase()
+            const matchingPlace = locations.find(function (place) {
+                return place.toLowerCase() === preserveLocation.toLowerCase();
+            });
+
+            if (matchingPlace) {
+                locationSelect.value = matchingPlace;
+                showLocationDropdown();
+
+                locationMessage.textContent =
+                    "Choose a place from the available locations.";
+
+            } else if (preserveLocation) {
+                locationManual.value = preserveLocation;
+
+                showManualInput(
+                    "The saved place is not in this state's list. You can keep or edit it manually."
                 );
 
-                if (matchingPlace) {
-                    locationSelect.value = matchingPlace;
-                    showLocationDropdown();
-                    locationMessage.textContent = "Choose a place from the available locations.";
-                } else if (preserveLocation) {
-                    showManualInput("The saved place is not in this state's list. You can keep or edit it manually.");
-                } else {
-                    showLocationDropdown();
-                    locationMessage.textContent = "Choose a place from the available locations.";
-                }
+            } else if (locations.length > 0) {
+                showLocationDropdown();
+
+                locationMessage.textContent =
+                    "Choose a place from the available locations.";
+
             } else {
-                showManualInput("No places were found for this state. Enter the place manually.");
+                showManualInput(
+                    "No places were found for this state. Enter the place manually."
+                );
+            }
+
+            if (locations.length === 0 && !preserveLocation) {
+                locationManual.value = "";
             }
 
         } catch (error) {
-            locationSelect.innerHTML = '<option value="">Places unavailable</option>';
-            showManualInput("Could not load places. Please enter the location manually.");
+            locationSelect.innerHTML =
+                '<option value="">Places unavailable</option>';
+
+            if (preserveLocation) {
+                locationManual.value = preserveLocation;
+            }
+
+            showManualInput(
+                "Could not load places. Please enter the location manually."
+            );
         }
     }
 
@@ -250,7 +268,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     locationSelect.addEventListener("change", function () {
         if (locationSelect.value) {
-            locationMessage.textContent = "Selected place: " + locationSelect.value;
+            locationMessage.textContent =
+                "Selected place: " + locationSelect.value;
         }
     });
 
